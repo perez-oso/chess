@@ -1,6 +1,7 @@
 package client;
 
 import chess.*;
+import ui.EscapeSequences;
 
 import java.util.Collection;
 import java.util.Scanner;
@@ -32,12 +33,34 @@ public class ClientMain {
             int len = arguments.length;
 
             if (!loggedIn) {
-                if (arguments[0].equalsIgnoreCase("register")) {
-                    if (len == 4) {
-                        //facade.register(arguments[1], arguments[2], arguments[3]);
-                    } else {
-                        System.err.println("Usage:");
-                    }
+                switch (arguments[0].toLowerCase()) {
+                    case "register":
+                        if (len == 4) {
+                            //facade.register(arguments[1], arguments[2], arguments[3]);
+                        } else {
+                            System.err.println("Usage:");
+                        }
+                        break;
+                    case "quit":
+                        return;
+                    case "login":
+                        if (len == 3) {
+                            //facade.login(arguments[1], arguments[2]);
+                        } else {
+                            System.err.println("Usage:");
+                        }
+                    case "help":
+                        System.out.println(EscapeSequences.SET_TEXT_COLOR_DARK_GREY +
+                                "register <USERNAME> <PASSWORD> <EMAIL>" +
+                                EscapeSequences.RESET_TEXT_COLOR + " - to create an account" +
+                                "login <USERNAME> <PASSWORD>" +
+                                EscapeSequences.RESET_TEXT_COLOR + " - to play chess" +
+                                "quit" +
+                                EscapeSequences.RESET_TEXT_COLOR + " - playing chess" +
+                                "help" +
+                                EscapeSequences.RESET_TEXT_COLOR + "with possible commands");
+
+
                 }
             }
         }
