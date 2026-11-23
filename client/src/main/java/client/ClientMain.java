@@ -28,41 +28,36 @@ public class ClientMain {
 
             if (!scanner.hasNextLine()) {break;}
             String line = scanner.nextLine();
-//            if (line.equalsIgnoreCase("exit")) {break;}
 
-            var arguments = line.split(" ");
-            int len = arguments.length;
+            var clientArgs = line.split(" ");
 
             if (!isLoggedIn) {
-                switch (arguments[0].toLowerCase()) {
+                switch (clientArgs[0].toLowerCase()) {
                     case "register":
-                        isLoggedIn = register(arguments);
+                        isLoggedIn = register(clientArgs);
                         continue;
                     case "quit":
                         return;
                     case "login":
-                        isLoggedIn = login(args);
+                        isLoggedIn = login(clientArgs);
                         continue;
                     case "help":
                         printHelp(isLoggedIn);
                         continue;
-                    default:
-                        System.err.println("Command not recognized. Type 'help' if needed.");
-                        System.err.flush();
                 }
             } else {
-                switch (arguments[0].toLowerCase()) {
+                switch (clientArgs[0].toLowerCase()) {
                     case "create":
-                        createGame(arguments);
+                        createGame(clientArgs);
                         continue;
                     case "list":
                         listGames();
                         continue;
                     case "join":
-                        joinGame(arguments);
+                        joinGame(clientArgs);
                         continue;
                     case "observe":
-                        observeGame(arguments);
+                        observeGame(clientArgs);
                         continue;
                     case "quit":
                         return;
@@ -73,11 +68,11 @@ public class ClientMain {
                     case "help":
                         printHelp(isLoggedIn);
                         continue;
-                    default:
-                        System.err.println("Command not recognized. Type 'help' if needed.");
-                        System.err.flush();
                 }
             }
+
+            System.err.println("Command not recognized. Type 'help' if needed.\n");
+            System.err.flush();
         }
     }
     
@@ -129,22 +124,23 @@ public class ClientMain {
 
     static boolean register(String[] args) {
         if (args.length == 4) {
-            //facade.login(arguments[1], arguments[2]);
+            //facade.login(clientArgs[1], clientArgs[2]);
             System.out.println("Logged in as " + args[1]);
             return true;
         }
 
-        System.err.println("Usage: register <USERNAME> <PASSWORD> <EMAIL>" + " " + args.length);
+        System.err.println("Usage: register <USERNAME> <PASSWORD> <EMAIL>\n");
         return false;
     }
 
     static boolean login(String[] args) {
-        if (args.length == 4) {
-            //facade.register(arguments[1], arguments[2], arguments[3]);
+        if (args.length == 3) {
+            //facade.register(clientArgs[1], clientArgs[2], clientArgs[3]);
+            System.out.println("Logged in as " + args[1]);
             return true;
-        } else {
-            System.err.println("Usage: login <USERNAME> <PASSWORD>");
-            return false;
         }
+
+        System.err.println("Usage: login <USERNAME> <PASSWORD>\n" + args.length);
+        return false;
     }
 }
