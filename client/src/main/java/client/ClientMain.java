@@ -3,6 +3,7 @@ package client;
 import chess.*;
 import ui.EscapeSequences;
 
+import java.net.http.HttpClient;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Scanner;
@@ -12,13 +13,6 @@ public class ClientMain {
     public static void main(String[] args) {
         System.out.println("♕ Welcome to 240 Chess Client. Type 'help' to get started. ♕");
         boolean isLoggedIn = false;
-
-//        ServerFacade facade = new ServerFacade();
-
-//        if (args.length == 0) {
-//            System.err.println("this-a make-a no sense-a");
-//            return;
-//        }
 
         Scanner scanner = new Scanner(System.in);
 
@@ -124,9 +118,13 @@ public class ClientMain {
 
     static boolean register(String[] args) {
         if (args.length == 4) {
-            //facade.login(clientArgs[1], clientArgs[2]);
-            System.out.println("Logged in as " + args[1]);
-            return true;
+            try {
+                //facade.login(clientArgs[1], clientArgs[2]);
+                System.out.println("Logged in as " + args[1]);
+                return true;
+            } catch(Exception ex) {
+
+            }
         }
 
         System.err.println("Usage: register <USERNAME> <PASSWORD> <EMAIL>\n");
