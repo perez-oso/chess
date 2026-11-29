@@ -13,13 +13,20 @@ import java.util.Map;
 public class ServerFacade {
     private static final HttpClient httpClient = HttpClient.newHttpClient();
 
-    public ServerFacade(String url, Object notificationHandler) {
+//    public ServerFacade(String url, Object notificationHandler) {
 //        new ServerFacade.get("localhost", 8080, "/name");
+//
+//    }
+
+    public static void main(String[] args) throws InterruptedException, IOException {
+        HttpResponse<String> response = sendRequest("https://posttestserver.dev/p/53kdv24m4ijgc2se/", "POST", null);//"{\"name\":\"joe\", \"count\":3}");
+        receiveResponse(response);
     }
 
    private static HttpResponse<String> sendRequest(String url, String method, String body)
         throws InterruptedException, IOException {
-        var request = HttpRequest.newBuilder(URI.create(url))
+        var request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
                 .method(method, ServerFacade.requestBodyPublisher(body))
                 .build();
         return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
@@ -35,7 +42,7 @@ public class ServerFacade {
 
    private static void receiveResponse(HttpResponse<String> response) {
         var statusCode = response.statusCode();
-
-        var responseBody = new Gson().fromJson(response.body(), Map.class);
+//        var responseBody = new Gson().fromJson(response.body(), Map.class);
+       System.out.printf("= Response =========\n[%d]\n\n%s\n\n", statusCode, " haha"); //responseBody);
    }
 }
