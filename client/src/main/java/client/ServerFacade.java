@@ -13,15 +13,14 @@ import java.util.Map;
 
 public class ServerFacade {
     private static final HttpClient client = HttpClient.newHttpClient();
-    private String authToken = null;
+    private String authToken = "";
     private static final String url = "http://localhost:8080/";
 
     public int logout() throws Exception {
-        HttpResponse<String> response = prepareRequest("DELETE", "session",
-            String.format("{\"authToken\":\"%s\"}", authToken));
+        HttpResponse<String> response = prepareRequest("DELETE", "session", null);
 
         if (response.statusCode() < 300) {
-            authToken = null;
+            authToken = "";
         }
 
         return response.statusCode();
@@ -58,13 +57,14 @@ public class ServerFacade {
        return response.statusCode();
     }
 
-    public static HttpResponse<String> prepareRequest (String method, String urlPath, String body) throws Exception {
+    public HttpResponse<String> prepareRequest (String method, String urlPath, String body) throws Exception {
         return sendRequest(url + urlPath, method, body);
     }
 
-    private static HttpResponse<String> sendRequest(String url, String method, String body)
+    private HttpResponse<String> sendRequest(String url, String method, String body)
             throws InterruptedException, IOException {
         var request = HttpRequest.newBuilder(URI.create(url))
+                .header("authorization", this.authToken)
                 .method(method, requestBodyPublisher(body))
                 .build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());
