@@ -121,13 +121,8 @@ public class ClientMain {
 
     static boolean register(String[] args) {
         if (args.length == 4) {
-            try {
-//                facade.register(args[1], args[2], args[3]);
-                System.out.println("Logged in as " + args[1]);
-                return true;
-            } catch(Exception ex) {
-
-            }
+            facade.register(args[1], args[2], args[3]);
+            return true;
         }
 
         System.err.println("Usage: register <USERNAME> <PASSWORD> <EMAIL>\n");

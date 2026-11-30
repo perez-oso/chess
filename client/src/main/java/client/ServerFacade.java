@@ -18,16 +18,16 @@ public class ServerFacade {
 
     public String login(String username, String password) {
         HttpResponse<String> response = prepareRequest("POST", "session",
-                "{\"username\":\"" + username + "\", \"password\":\"" + password + "\"}");
+            String.format("{\"username\":\"%s\",\"password\":\"%s\"}", username, password));
 
         return response ==  null ? "null" : String.valueOf(response.statusCode());
     }
 
     public String register(String username, String password, String email) {
         HttpResponse<String> response = prepareRequest("POST", "user",
-                "{\"username\":\"" + username + "\", \"password\":\"" + password  + "\"email\":\"" + email + "\"}");
+                String.format("{\"username\":\"%s\",\"password\":\"%s\",\"email\":\"%s\"}", username, password, email));
 
-        return "end";//String.valueOf(response.statusCode());
+        return response ==  null ? "null" : String.valueOf(response.statusCode());
     }
 
     public void clear() {
