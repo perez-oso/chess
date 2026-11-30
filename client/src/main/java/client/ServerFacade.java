@@ -16,6 +16,13 @@ public class ServerFacade {
     private String authToken = "";
     private static final String url = "http://localhost:8080/";
 
+    public int createGame(String gameName) throws Exception {
+        HttpResponse<String> response = prepareRequest("POST", "game",
+                String.format("{\"gameName\":\"%s\"}", gameName));
+
+        return response.statusCode();
+    }
+
     public int logout() throws Exception {
         HttpResponse<String> response = prepareRequest("DELETE", "session", null);
 

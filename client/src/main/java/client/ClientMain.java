@@ -65,7 +65,8 @@ public class ClientMain {
                             logout();
                             return;
                         case "logout":
-                            isLoggedIn = logout();
+                            logout();
+                            isLoggedIn = false;
                             continue;
                         case "login":
                         case "register":
@@ -81,7 +82,6 @@ public class ClientMain {
                 System.err.println("An error occurred. Please try again or enter 'help'.\n");
                 System.err.flush();
             }
-
         }
     }
     
@@ -127,19 +127,37 @@ public class ClientMain {
         
     }
     
-    static void createGame(String[] args) {
-        
+    static void createGame(String[] args) throws Exception {
+        if (args.length != 2) {
+            System.err.println("Usage: create <NAME>\n");
+            System.err.flush();
+        } else {
+            int responseCode = facade.createGame(args[1]);
+
+            if (responseCode < 300) {
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Game \"" + args[1] + "\" created successfully." + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.flush();
+            } else {
+                String error = switch (responseCode) {
+                    case 400 -> "Please try again.";
+                    case 401 -> "User is not logged in.";
+                    case 500 -> "A server error occurred. Please try again.";
+                    default -> "An unknown error occurred. Please try again.";
+                };
+
+                System.err.println(error);
+                System.err.flush();
+            }
+        }
+
     }
 
-    static boolean logout() throws Exception {
-        boolean isLoggedIn = true;
-
+    static void logout() throws Exception {
         int responseCode = facade.logout();
 
         if (responseCode < 300) {
             System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Logged out." + EscapeSequences.RESET_TEXT_COLOR);
             System.out.flush();
-            isLoggedIn = false;
         } else {
             String error = switch (responseCode) {
                 case 401 -> "User is not logged in.";
@@ -150,8 +168,6 @@ public class ClientMain {
             System.err.println(error);
             System.err.flush();
         }
-
-        return isLoggedIn;
     }
 
     static boolean register(String[] args) throws Exception {
