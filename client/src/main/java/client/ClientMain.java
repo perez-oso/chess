@@ -23,53 +23,61 @@ public class ClientMain {
             System.out.println();
             System.out.print(isLoggedIn ? "[LOGGED_IN] >>> " : "[LOGGED_OUT] >>> ");
 
-            if (!scanner.hasNextLine()) {break;}
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+
             String line = scanner.nextLine();
 
             var clientArgs = line.split(" ");
 
-            if (!isLoggedIn) {
-                switch (clientArgs[0].toLowerCase()) {
-                    case "register":
-                        isLoggedIn = register(clientArgs);
-                        continue;
-                    case "quit":
-                        return;
-                    case "login":
-                        isLoggedIn = login(clientArgs);
-                        continue;
-                    case "help":
-                        printHelp(isLoggedIn);
-                        continue;
+            try {
+                if (!isLoggedIn) {
+                    switch (clientArgs[0].toLowerCase()) {
+                        case "register":
+                            isLoggedIn = register(clientArgs);
+                            continue;
+                        case "quit":
+                            return;
+                        case "login":
+                            isLoggedIn = login(clientArgs);
+                            continue;
+                        case "help":
+                            printHelp(isLoggedIn);
+                            continue;
+                    }
+                } else {
+                    switch (clientArgs[0].toLowerCase()) {
+                        case "create":
+                            createGame(clientArgs);
+                            continue;
+                        case "list":
+                            listGames();
+                            continue;
+                        case "join":
+                            joinGame(clientArgs);
+                            continue;
+                        case "observe":
+                            observeGame(clientArgs);
+                            continue;
+                        case "quit":
+                            return;
+                        case "logout":
+                            isLoggedIn = logout();
+                            continue;
+                        case "help":
+                            printHelp(isLoggedIn);
+                            continue;
+                    }
                 }
-            } else {
-                switch (clientArgs[0].toLowerCase()) {
-                    case "create":
-                        createGame(clientArgs);
-                        continue;
-                    case "list":
-                        listGames();
-                        continue;
-                    case "join":
-                        joinGame(clientArgs);
-                        continue;
-                    case "observe":
-                        observeGame(clientArgs);
-                        continue;
-                    case "quit":
-                        return;
-                    case "logout":
-                        //facade.logout();
-                        isLoggedIn = false;
-                        continue;
-                    case "help":
-                        printHelp(isLoggedIn);
-                        continue;
-                }
+
+                System.err.println("Command not recognized. Type 'help' if needed.\n");
+                System.err.flush();
+            } catch (Exception ex) {
+                System.err.println("An error occurred. Please try again or enter 'help'.\n");
+                System.err.flush();
             }
 
-            System.err.println("Command not recognized. Type 'help' if needed.\n");
-            System.err.flush();
         }
     }
     
@@ -119,24 +127,85 @@ public class ClientMain {
         
     }
 
-    static boolean register(String[] args) {
-        if (args.length == 4) {
-            facade.register(args[1], args[2], args[3]);
-            return true;
+    static boolean logout() throws Exception {
+        boolean isLoggedIn = true;
+
+        int responseCode = facade.logout();
+
+        if (responseCode < 300) {
+            System.out.println("Logged out.");
+            System.out.flush();
+            isLoggedIn = false;
+        } else {
+            String error = switch (responseCode) {
+                case 401 -> "User is not logged in.";
+                case 500 -> "A server error occurred. Please try again.";
+                default -> "An unknown error occurred. Please try again.";
+            };
+
+            System.err.println(error);
+            System.err.flush();
         }
 
-        System.err.println("Usage: register <USERNAME> <PASSWORD> <EMAIL>\n");
-        return false;
+        return isLoggedIn;
+
     }
 
-    static boolean login(String[] args) {
-        if (args.length == 3) {
-            String response = facade.login(args[1], args[2]);
-            System.out.println(response);
-            return true;
+    static boolean register(String[] args) throws Exception {
+        boolean isLoggedIn = false;
+
+        if (args.length != 4) {
+            System.err.println("Usage: register <USERNAME> <PASSWORD> <EMAIL>\n");
+            System.err.flush();
+        } else {
+            int responseCode = facade.register(args[1], args[2], args[3]);
+
+            if (responseCode < 300) {
+                System.out.println("Logged in as " + args[1] + ".");
+                System.out.flush();
+                isLoggedIn = true;
+            } else {
+                String error = switch (responseCode) {
+                    case 400 -> "Invalid username, email, or password.";
+                    case 403 -> "Username already taken. Please choose another.";
+                    case 500 -> "A server error occurred. Please try again.";
+                    default -> "An unknown error occurred. Please try again.";
+                };
+
+                System.err.println(error);
+                System.err.flush();
+            }
         }
 
-        System.err.println("Usage: login <USERNAME> <PASSWORD>\n" + args.length);
-        return false;
+        return isLoggedIn;
+    }
+
+    static boolean login(String[] args) throws Exception {
+        boolean isLoggedIn = false;
+
+        if (args.length != 3) {
+            System.err.println("Usage: login <USERNAME> <PASSWORD>\n");
+            System.err.flush();
+        } else {
+            int responseCode = facade.login(args[1], args[2]);
+
+            if (responseCode < 300) {
+                System.out.println("Logged in as " + args[1] + ".");
+                System.out.flush();
+                isLoggedIn = true;
+            } else {
+                String error = switch (responseCode) {
+                    case 400 -> "Please double-check your username and password and try again.";
+                    case 401 -> "Incorrect username or password.";
+                    case 500 -> "A server error occurred. Please try again.";
+                    default -> "An unknown error occurred. Please try again.";
+                };
+
+                System.err.println(error);
+                System.err.flush();
+            }
+        }
+
+        return isLoggedIn;
     }
 }

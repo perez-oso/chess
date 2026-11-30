@@ -16,33 +16,50 @@ public class ServerFacade {
     private String authToken = null;
     private static final String url = "http://localhost:8080/";
 
-    public String login(String username, String password) {
-        HttpResponse<String> response = prepareRequest("POST", "session",
-            String.format("{\"username\":\"%s\",\"password\":\"%s\"}", username, password));
+    public int logout() throws Exception {
+        HttpResponse<String> response = prepareRequest("DELETE", "session",
+            String.format("{\"authToken\":\"%s\"}", authToken));
 
-        return response ==  null ? "null" : String.valueOf(response.statusCode());
-    }
-
-    public String register(String username, String password, String email) {
-        HttpResponse<String> response = prepareRequest("POST", "user",
-                String.format("{\"username\":\"%s\",\"password\":\"%s\",\"email\":\"%s\"}", username, password, email));
-
-        return response ==  null ? "null" : String.valueOf(response.statusCode());
-    }
-
-    public void clear() {
-        HttpResponse<String> response = prepareRequest("DELETE", "db", null);
-    }
-
-    public static HttpResponse<String> prepareRequest (String method, String urlPath, String body) {
-        try {
-            return sendRequest(url + urlPath, method, body);
-        } catch (Exception ex) {
-            System.err.println("An error occurred. Please try again or enter 'help'.\n");
-            System.err.flush();
+        if (response.statusCode() < 300) {
+            authToken = null;
         }
 
-        return null;
+        return response.statusCode();
+    }
+
+    public int login(String username, String password) throws Exception {
+        HttpResponse<String> response = prepareRequest("POST", "session",
+            String.format("{\"username\":\"%s\"," +
+                    "\"password\":\"%s\"}",
+                    username, password));
+
+        var responseData = new Gson().fromJson(response.body(), Map.class);
+
+        if (response.statusCode() < 300) {
+            authToken = responseData.get("authToken").toString();
+        }
+
+        return response.statusCode();
+    }
+
+    public int register(String username, String password, String email) throws Exception {
+        HttpResponse<String> response = prepareRequest("POST", "user",
+                String.format("{\"username\":\"%s\"," +
+                        "\"password\":\"%s\"," +
+                        "\"email\":\"%s\"}",
+                        username, password, email));
+
+       var responseData = new Gson().fromJson(response.body(), Map.class);
+
+       if (response.statusCode() < 300) {
+           authToken = responseData.get("authToken").toString();
+       }
+
+       return response.statusCode();
+    }
+
+    public static HttpResponse<String> prepareRequest (String method, String urlPath, String body) throws Exception {
+        return sendRequest(url + urlPath, method, body);
     }
 
     private static HttpResponse<String> sendRequest(String url, String method, String body)
