@@ -1,6 +1,7 @@
 package client;
 
 import com.google.gson.Gson;
+import model.AuthData;
 
 import java.io.IOException;
 import java.net.URI;
@@ -11,6 +12,8 @@ import java.util.Map;
 
 public class Curl {
     private static final HttpClient client = HttpClient.newHttpClient();
+    private String authToken;
+
 
     public static void main(String[] args) throws Exception {
 //        if (args.length >= 2) {
