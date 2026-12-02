@@ -1,8 +1,10 @@
 package client;
 
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -18,16 +20,10 @@ public class ServerFacade {
         HttpResponse<String> response = prepareRequest("GET", "game", null);
 
         var responseData = new Gson().fromJson(response.body(), Map.class);
-        Collection<String> gameList = new Gson().fromJson(responseData.get("games").toString(), Collection.class);
-//        Collection<String> gameList = new ArrayList<>();
+        Type setType = new TypeToken<Set<String>>(){}.getType();
+        Set<String> gameList = new Gson().fromJson(responseData.get("gameNames").toString(), setType);
 
-//        System.out.println(gameSet.iterator().next());//.iterator().next().getClass());
-//
-//        for (ClientGameData gameJson : gameSet) {
-//            System.out.println(gameJson);
-//        }
-System.out.println(gameList);
-        return null;//new GameListResponse(response.statusCode(), gameList);
+        return new GameListResponse(response.statusCode(), gameList);
     }
 
     public int createGame(String gameName) throws Exception {

@@ -133,7 +133,7 @@ public class MySQLDataAccess implements DataAccess {
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 try (ResultSet rs = preparedStatement.executeQuery()){
                     while (rs.next()) {
-                        GameData game = readGame(rs);z
+                        GameData game = readGame(rs);
                         gamesList.add(game.gameName());
                     }
                 }
