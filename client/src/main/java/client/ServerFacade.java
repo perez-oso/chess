@@ -18,15 +18,15 @@ public class ServerFacade {
         HttpResponse<String> response = prepareRequest("GET", "game", null);
 
         var responseData = new Gson().fromJson(response.body(), Map.class);
-        Set<ClientGameData> gameSet = new Gson().fromJson(responseData.get("games").toString(), Set.class);
-        Collection<String> gameList = new ArrayList<>();
+        Collection<String> gameList = new Gson().fromJson(responseData.get("games").toString(), Collection.class);
+//        Collection<String> gameList = new ArrayList<>();
 
-        System.out.println(gameSet.iterator().next());//.iterator().next().getClass());
-
-        for (ClientGameData gameJson : gameSet) {
-            System.out.println(gameJson);
-        }
-System.out.println("ello");
+//        System.out.println(gameSet.iterator().next());//.iterator().next().getClass());
+//
+//        for (ClientGameData gameJson : gameSet) {
+//            System.out.println(gameJson);
+//        }
+System.out.println(gameList);
         return null;//new GameListResponse(response.statusCode(), gameList);
     }
 

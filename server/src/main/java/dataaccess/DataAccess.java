@@ -16,7 +16,7 @@ public interface DataAccess {
 
     AuthData getAuth(String authToken) throws DataAccessException ;
 
-    Collection<GameData> getGamesList() throws DataAccessException ;
+    Collection<String> getGamesList() throws DataAccessException ;
 
     GameData getGame(int gameID) throws DataAccessException ;
 

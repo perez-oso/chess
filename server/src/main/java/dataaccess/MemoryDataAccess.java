@@ -50,8 +50,8 @@ public class MemoryDataAccess implements DataAccess {
         activeUsers.remove(authToken);
     }
 
-    public Collection<GameData> getGamesList() throws DataAccessException  {
-        return new ArrayList<>(activeGames.values());
+    public Collection<String> getGamesList() throws DataAccessException  {
+        return null;//new ArrayList<>(activeGames.values());
     }
 
     public int createGame(String gameName) throws DataAccessException {

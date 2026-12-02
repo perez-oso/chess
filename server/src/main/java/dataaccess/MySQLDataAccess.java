@@ -125,7 +125,7 @@ public class MySQLDataAccess implements DataAccess {
         }
     }
 
-    public Collection<GameData> getGamesList() {
+    public Collection<String> getGamesList() {
         Collection<String> gamesList = new ArrayList<>(){};
 
         try (Connection conn = DatabaseManager.getConnection()) {
@@ -133,7 +133,8 @@ public class MySQLDataAccess implements DataAccess {
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 try (ResultSet rs = preparedStatement.executeQuery()){
                     while (rs.next()) {
-                        gamesList.add(readGame(rs).gameName());
+                        GameData game = readGame(rs);z
+                        gamesList.add(game.gameName());
                     }
                 }
             }
@@ -168,7 +169,7 @@ public class MySQLDataAccess implements DataAccess {
 
         try {
             var json = rs.getString("gameData");
-            System.out.println("DEBUG: " + json);
+//            System.out.println("DEBUG: " + json);
             Gson gson = new GsonBuilder()
                     .enableComplexMapKeySerialization()
                     .create();
