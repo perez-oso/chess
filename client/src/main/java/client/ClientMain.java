@@ -8,6 +8,7 @@ import java.net.http.HttpClient;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Scanner;
+import java.util.Set;
 
 
 public class ClientMain {
@@ -127,8 +128,11 @@ public class ClientMain {
         GameListResponse response = facade.listGames();
 
         if (response.responseCode() < 300) {
-            System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
-                    response.gameList().toString() + EscapeSequences.RESET_TEXT_COLOR);
+            System.out.print("\nActive Games: " + EscapeSequences.SET_TEXT_COLOR_GREEN);
+            for (String gameName : response.gameList()) {
+                System.out.print(gameName + " ");
+            }
+            System.out.println(EscapeSequences.RESET_TEXT_COLOR);
             System.out.flush();
         } else {
             String error = switch (response.responseCode()) {
@@ -171,7 +175,7 @@ public class ClientMain {
         int responseCode = facade.logout();
 
         if (responseCode < 300) {
-            System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Logged out." + EscapeSequences.RESET_TEXT_COLOR);
+            System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nLogged out." + EscapeSequences.RESET_TEXT_COLOR);
             System.out.flush();
         } else {
             String error = switch (responseCode) {
@@ -195,7 +199,7 @@ public class ClientMain {
             int responseCode = facade.register(args[1], args[2], args[3]);
 
             if (responseCode < 300) {
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Logged in as " + args[1] + "." + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nLogged in as " + args[1] + "." + EscapeSequences.RESET_TEXT_COLOR);
                 System.out.flush();
                 isLoggedIn = true;
             } else {
@@ -224,7 +228,7 @@ public class ClientMain {
             int responseCode = facade.login(args[1], args[2]);
 
             if (responseCode < 300) {
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Logged in as \"" + args[1] + "\"." + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nLogged in as \"" + args[1] + "\"." + EscapeSequences.RESET_TEXT_COLOR);
                 System.out.flush();
                 isLoggedIn = true;
             } else {
