@@ -126,14 +126,14 @@ public class MySQLDataAccess implements DataAccess {
     }
 
     public Collection<GameData> getGamesList() {
-        Collection<GameData> gamesList = new ArrayList<>(){};
+        Collection<String> gamesList = new ArrayList<>(){};
 
         try (Connection conn = DatabaseManager.getConnection()) {
             var statement = "SELECT gameData FROM games";
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 try (ResultSet rs = preparedStatement.executeQuery()){
                     while (rs.next()) {
-                        gamesList.add(readGame(rs));
+                        gamesList.add(readGame(rs).gameName());
                     }
                 }
             }

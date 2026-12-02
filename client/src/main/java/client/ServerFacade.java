@@ -1,20 +1,34 @@
 package client;
 
 import com.google.gson.Gson;
-import model.AuthData;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class ServerFacade {
     private static final HttpClient client = HttpClient.newHttpClient();
     private String authToken = "";
     private static final String url = "http://localhost:8080/";
+
+    public GameListResponse listGames() throws Exception {
+        HttpResponse<String> response = prepareRequest("GET", "game", null);
+
+        var responseData = new Gson().fromJson(response.body(), Map.class);
+        Set<ClientGameData> gameSet = new Gson().fromJson(responseData.get("games").toString(), Set.class);
+        Collection<String> gameList = new ArrayList<>();
+
+        System.out.println(gameSet.iterator().next());//.iterator().next().getClass());
+
+        for (ClientGameData gameJson : gameSet) {
+            System.out.println(gameJson);
+        }
+System.out.println("ello");
+        return null;//new GameListResponse(response.statusCode(), gameList);
+    }
 
     public int createGame(String gameName) throws Exception {
         HttpResponse<String> response = prepareRequest("POST", "game",

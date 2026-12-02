@@ -123,8 +123,24 @@ public class ClientMain {
         
     }
     
-    static void listGames() {
-        
+    static void listGames() throws Exception {
+        GameListResponse response = facade.listGames();
+
+        if (response.responseCode() < 300) {
+            System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
+                    response.gameList().toString() + EscapeSequences.RESET_TEXT_COLOR);
+            System.out.flush();
+        } else {
+            String error = switch (response.responseCode()) {
+                case 400 -> "Please try again.";
+                case 401 -> "User is not logged in.";
+                case 500 -> "A server error occurred. Please try again.";
+                default -> "An unknown error occurred. Please try again.";
+            };
+
+            System.err.println(error);
+            System.err.flush();
+        }
     }
     
     static void createGame(String[] args) throws Exception {
@@ -149,7 +165,6 @@ public class ClientMain {
                 System.err.flush();
             }
         }
-
     }
 
     static void logout() throws Exception {
@@ -209,7 +224,7 @@ public class ClientMain {
             int responseCode = facade.login(args[1], args[2]);
 
             if (responseCode < 300) {
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Logged in as " + args[1] + "." + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Logged in as \"" + args[1] + "\"." + EscapeSequences.RESET_TEXT_COLOR);
                 System.out.flush();
                 isLoggedIn = true;
             } else {
