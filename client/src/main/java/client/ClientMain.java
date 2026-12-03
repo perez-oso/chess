@@ -115,6 +115,10 @@ public class ClientMain {
             EscapeSequences.SET_TEXT_COLOR_GREEN + "help" +
             EscapeSequences.RESET_TEXT_COLOR + " - help with possible commands");
     }
+
+    static void printGame(ChessBoard board, ChessGame.TeamColor teamColor) {
+
+    }
     
     static void observeGame(String[] args) {
         

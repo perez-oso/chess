@@ -59,6 +59,9 @@ public class ChessBoardTests extends EqualsTestingUtility<ChessBoard> {
         var actualBoard = new ChessBoard();
         actualBoard.resetBoard();
 
+        System.out.println(actualBoard.toString(ChessGame.TeamColor.WHITE));
+        System.out.println(actualBoard.toString(ChessGame.TeamColor.BLACK));
+
         Assertions.assertEquals(expectedBoard, actualBoard, "Reset board did not create the correct board");
     }
 

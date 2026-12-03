@@ -2,6 +2,7 @@ package chess;
 
 import java.util.*;
 
+import static chess.ChessGame.TeamColor.WHITE;
 import static chess.ChessPiece.PieceType.KING;
 
 
@@ -34,12 +35,13 @@ public class ChessBoard {
         return;
     }
 
-    @Override
-    public String toString() {
+    public String toString(ChessGame.TeamColor teamColor) {
         StringBuilder boardString = new StringBuilder();
+        int[] bounds = teamColor == WHITE ? new int[]{8, 0, 1, 9} : new int[]{1, 9, 8, 0};
+        int increment = teamColor == WHITE ? 1 : -1;
 
-        for (int row = 8; row > 0; row--) {
-            for (int column = 1; column <= 8; column++) {
+        for (int row = bounds[0]; row != bounds[1]; row -= increment) {
+            for (int column = bounds[2]; column != bounds[3]; column += increment) {
                 ChessPosition currentPosition = new ChessPosition(row, column);
                 boardString.append("|");
 
@@ -70,7 +72,6 @@ public class ChessBoard {
                         case BISHOP:
                             boardString.append("b");
                             break;
-
                     }
                 } else {
                     switch(piece.pieceType) {
@@ -137,13 +138,13 @@ public class ChessBoard {
         activePieces.clear();
 
         placePieces(ChessGame.TeamColor.BLACK);
-        placePieces(ChessGame.TeamColor.WHITE);
+        placePieces(WHITE);
     }
 
     public void placePieces(ChessGame.TeamColor color) {
         int row = 8;
 
-        if (color == ChessGame.TeamColor.WHITE) {
+        if (color == WHITE) {
             row = 1;
         }
 
@@ -181,7 +182,7 @@ public class ChessBoard {
 
         row = 7;
 
-        if (color == ChessGame.TeamColor.WHITE) {
+        if (color == WHITE) {
             row = 2;
         }
 
