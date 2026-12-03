@@ -2,6 +2,7 @@ package dataaccess;
 import model.*;
 
 import java.util.Collection;
+import java.util.Map;
 
 public interface DataAccess {
     UserData getUser(String username) throws DataAccessException ;
@@ -16,7 +17,7 @@ public interface DataAccess {
 
     AuthData getAuth(String authToken) throws DataAccessException ;
 
-    Collection<String> getGamesList() throws DataAccessException ;
+    Map<Integer, String> getGamesList() throws DataAccessException ;
 
     GameData getGame(int gameID) throws DataAccessException ;
 

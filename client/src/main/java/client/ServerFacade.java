@@ -20,8 +20,8 @@ public class ServerFacade {
         HttpResponse<String> response = prepareRequest("GET", "game", null);
 
         var responseData = new Gson().fromJson(response.body(), Map.class);
-        Type setType = new TypeToken<Set<String>>(){}.getType();
-        Set<String> gameList = new Gson().fromJson(responseData.get("gameNames").toString(), setType);
+        Type setType = new TypeToken<Map<Integer, String>>(){}.getType();
+        Map<Integer, String> gameList = new Gson().fromJson(responseData.get("games").toString(), setType);
 
         return new GameListResponse(response.statusCode(), gameList);
     }

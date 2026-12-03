@@ -14,6 +14,8 @@ import javax.xml.crypto.Data;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class MySQLDataAccess implements DataAccess {
@@ -125,8 +127,8 @@ public class MySQLDataAccess implements DataAccess {
         }
     }
 
-    public Collection<String> getGamesList() {
-        Collection<String> gamesList = new ArrayList<>(){};
+    public Map<Integer, String> getGamesList() {
+        Map<Integer, String> gamesList = new HashMap<>(){};
 
         try (Connection conn = DatabaseManager.getConnection()) {
             var statement = "SELECT gameData FROM games";
@@ -134,7 +136,7 @@ public class MySQLDataAccess implements DataAccess {
                 try (ResultSet rs = preparedStatement.executeQuery()){
                     while (rs.next()) {
                         GameData game = readGame(rs);
-                        gamesList.add(game.gameName());
+                        gamesList.put(game.gameID(), game.gameName());
                     }
                 }
             }

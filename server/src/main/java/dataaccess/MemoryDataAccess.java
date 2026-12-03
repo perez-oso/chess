@@ -8,6 +8,7 @@ import model.UserData;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Map;
 
 public class MemoryDataAccess implements DataAccess {
     private int gameID = 0;
@@ -50,7 +51,7 @@ public class MemoryDataAccess implements DataAccess {
         activeUsers.remove(authToken);
     }
 
-    public Collection<String> getGamesList() throws DataAccessException  {
+    public Map<Integer, String> getGamesList() throws DataAccessException  {
         return null;//new ArrayList<>(activeGames.values());
     }
 

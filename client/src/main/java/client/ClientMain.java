@@ -121,17 +121,39 @@ public class ClientMain {
     }
 
     static void joinGame(String[] args) {
-        
+//        if (args.length != 2) {
+//            System.err.println("Usage: create <NAME>\n");
+//            System.err.flush();
+//        } else {
+//            int responseCode = facade.createGame(args[1]);
+//
+//            if (responseCode < 300) {
+//                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame \"" + args[1] + "\" created successfully." + EscapeSequences.RESET_TEXT_COLOR);
+//                System.out.flush();
+//            } else {
+//                String error = switch (responseCode) {
+//                    case 400 -> "Please try again.";
+//                    case 401 -> "User is not logged in.";
+//                    case 500 -> "A server error occurred. Please try again.";
+//                    default -> "An unknown error occurred. Please try again.";
+//                };
+//
+//                System.err.println(error);
+//                System.err.flush();
+//            }
+//        }
     }
-    
+
     static void listGames() throws Exception {
         GameListResponse response = facade.listGames();
 
         if (response.responseCode() < 300) {
             System.out.print("\nActive Games: " + EscapeSequences.SET_TEXT_COLOR_GREEN);
-            for (String gameName : response.gameList()) {
-                System.out.print(gameName + " ");
+            var games = response.games();
+            for (var gameID : games.keySet()) {
+                System.out.print("ID: " + gameID + " name: " + games.get(gameID) + " | ");
             }
+
             System.out.println(EscapeSequences.RESET_TEXT_COLOR);
             System.out.flush();
         } else {
@@ -155,7 +177,7 @@ public class ClientMain {
             int responseCode = facade.createGame(args[1]);
 
             if (responseCode < 300) {
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "Game \"" + args[1] + "\" created successfully." + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame \"" + args[1] + "\" created successfully." + EscapeSequences.RESET_TEXT_COLOR);
                 System.out.flush();
             } else {
                 String error = switch (responseCode) {
