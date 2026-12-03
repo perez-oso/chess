@@ -16,6 +16,15 @@ public class ServerFacade {
     private String authToken = "";
     private static final String url = "http://localhost:8080/";
 
+    public int joinGame(int gameID, String playerColor) throws Exception {
+        HttpResponse<String> response = prepareRequest("PUT", "game",
+                String.format("{\"playerColor\":\"%s\"," +
+                                "\"gameID\":\"%d\"}",
+                        playerColor, gameID));
+
+        return response.statusCode();
+    }
+
     public GameListResponse listGames() throws Exception {
         HttpResponse<String> response = prepareRequest("GET", "game", null);
 

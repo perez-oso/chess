@@ -120,28 +120,29 @@ public class ClientMain {
         
     }
 
-    static void joinGame(String[] args) {
-//        if (args.length != 2) {
-//            System.err.println("Usage: create <NAME>\n");
-//            System.err.flush();
-//        } else {
-//            int responseCode = facade.createGame(args[1]);
-//
-//            if (responseCode < 300) {
-//                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame \"" + args[1] + "\" created successfully." + EscapeSequences.RESET_TEXT_COLOR);
-//                System.out.flush();
-//            } else {
-//                String error = switch (responseCode) {
-//                    case 400 -> "Please try again.";
-//                    case 401 -> "User is not logged in.";
-//                    case 500 -> "A server error occurred. Please try again.";
-//                    default -> "An unknown error occurred. Please try again.";
-//                };
-//
-//                System.err.println(error);
-//                System.err.flush();
-//            }
-//        }
+    static void joinGame(String[] args) throws Exception {
+        if (args.length != 3) {
+            System.err.println("Usage: join <ID> <WHITE|BLACK>\n");
+            System.err.flush();
+        } else {
+            int responseCode = facade.joinGame(Integer.parseInt(args[1]), args[2]);
+
+            if (responseCode < 300) {
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame joined successfully as " + args[2] + "." + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.flush();
+            } else {
+                String error = switch (responseCode) {
+                    case 400 -> "Please try again. Make sure to use the numeric game ID and either BLACK or WHITE for the team color.";
+                    case 401 -> "User is not logged in.";
+                    case 403 -> args[2] + " player is already taken.";
+                    case 500 -> "A server error occurred. Please try again.";
+                    default -> "An unknown error occurred. Please try again.";
+                };
+
+                System.err.println(error);
+                System.err.flush();
+            }
+        }
     }
 
     static void listGames() throws Exception {
