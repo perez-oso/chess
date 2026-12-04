@@ -155,13 +155,17 @@ public class ClientMain {
         GameListResponse response = facade.listGames();
 
         if (response.responseCode() < 300) {
-            System.out.print("\nActive Games: " + EscapeSequences.SET_TEXT_COLOR_GREEN);
+            System.out.print("\nActive Games: \n" + EscapeSequences.SET_TEXT_COLOR_GREEN);
             var games = response.games();
             int gameNumber = 0;
 
             for (var game : games) {
                 gameNumbers.put(++gameNumber, game);
-                System.out.print(gameNumber + ": " + game + " | ");
+
+                System.out.print(gameNumber + ": " +
+                        game.gameName() + " " +
+                        (game.whiteUsername() == null ? "____ " : game.whiteUsername()) + " (white) vs." +
+                        (game.blackUsername() == null ? "____" : game.blackUsername()) + "(black)\n");
             }
 
             System.out.println(EscapeSequences.RESET_TEXT_COLOR);
