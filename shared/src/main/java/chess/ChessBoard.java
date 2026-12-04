@@ -45,7 +45,7 @@ public class ChessBoard {
         int increment = asWhitePlayer ? 1 : -1;
 
         boolean isDarkSquare = asWhitePlayer;
-        boardString.append("   Ａ  Ｂ  Ｃ  Ｄ  Ｅ  Ｆ  Ｇ  Ｈ\n");
+        boardString.append("   Ａ  Ｂ  Ｃ  Ｄ  Ｅ  Ｆ  Ｇ  Ｈ  \n");
 
         for (int row = rowBounds[0]; row != rowBounds[1]; row -= increment) {
             boardString.append(row + " ");
@@ -98,9 +98,9 @@ public class ChessBoard {
 
             boardString.append("[49m");
             boardString.append("[39m");
-            boardString.append("\n");
+            boardString.append(" " + row + "\n");
         }
-
+        boardString.append("   Ａ  Ｂ  Ｃ  Ｄ  Ｅ  Ｆ  Ｇ  Ｈ  \n");
         return boardString.toString();
     }
 

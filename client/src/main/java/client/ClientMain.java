@@ -11,7 +11,7 @@ import java.util.*;
 
 public class ClientMain {
     public static ServerFacade facade;
-    public static List<GameData> gameNumbers = new ArrayList<>();
+    public static List<GameData> cachedGames = new ArrayList<>();
 
     public static void main(String[] args) {
         System.out.println("♕ Welcome to 240 Chess Client. Type 'help' to get started. ♕");
@@ -116,27 +116,35 @@ public class ClientMain {
     }
     
     static void observeGame(String[] args) {
-        ChessBoard board = new ChessBoard();
-        board.resetBoard();
-        System.out.println(board.toString(args[2].toUpperCase().equals("WHITE")));
-        System.out.flush();
+        if (args.length != 2) {
+            System.err.println("Usage: observe <ID>\n");
+            System.err.flush();
+        } else {
+            GameData game = cachedGames.get(Integer.parseInt(args[1]));
+            System.out.println("\n" + game.game().getBoard().toString(true) +
+                    printUsernames(game.whiteUsername(), game.blackUsername()));
+        }
+    }
+
+    static String printUsernames(String whiteUsername, String blackUsername) {
+        return (whiteUsername == null ? "____" : whiteUsername) + " (white) vs. " +
+                (blackUsername == null ? "____" : blackUsername) + " (black)";
     }
 
     static void joinGame(String[] args) throws Exception {
-        int gameNumber;
-
         if (args.length != 3
                 || (!args[2].equalsIgnoreCase("BLACK") && !args[2].equalsIgnoreCase("WHITE"))) {
             System.err.println("Usage: join <ID> <WHITE|BLACK>\n");
             System.err.flush();
         } else {
-            int responseCode = facade.joinGame(gameNumbers.get(Integer.parseInt(args[1])).gameID(), args[2].toUpperCase());
+            int responseCode = facade.joinGame(cachedGames.get(Integer.parseInt(args[1])).gameID(), args[2].toUpperCase());
 
             if (responseCode < 300) {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame joined successfully as " + args[2] + ".\n" + EscapeSequences.RESET_TEXT_COLOR);
-                ChessBoard board = new ChessBoard();
-                board.resetBoard();
-                System.out.println(board.toString(args[2].equalsIgnoreCase("WHITE")));
+                GameData game = cachedGames.get(Integer.parseInt(args[1]));
+                System.out.println(game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")) +
+                        printUsernames(game.whiteUsername(), game.blackUsername()));
+                System.out.println();
                 System.out.flush();
             } else {
                 String error = switch (responseCode) {
@@ -158,20 +166,20 @@ public class ClientMain {
         GameListResponse response = facade.listGames();
 
         if (response.responseCode() < 300) {
-            System.out.print("\nActive Games: \n" + EscapeSequences.SET_TEXT_COLOR_GREEN);
+            System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + EscapeSequences.SET_TEXT_UNDERLINE +
+                    "\nActive Games:" + EscapeSequences.RESET_TEXT_UNDERLINE);
             var games = response.games();
-            gameNumbers.clear();
-            gameNumbers.add(null);
+            cachedGames.clear();
+            cachedGames.add(null);
             int gameNumber = 0;
 
             for (var game : games) {
-                gameNumbers.add(game);
+                cachedGames.add(game);
 
-                System.out.print(EscapeSequences.SET_TEXT_COLOR_WHITE +
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_WHITE +
                         ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " \"" +
                         game.gameName() + "\": " +
-                        (game.whiteUsername() == null ? "____" : game.whiteUsername()) + " (white) vs. " +
-                        (game.blackUsername() == null ? "____" : game.blackUsername()) + " (black)\n");
+                        printUsernames(game.whiteUsername(), game.blackUsername()));
             }
 
             System.out.print(EscapeSequences.RESET_TEXT_COLOR);
@@ -242,6 +250,7 @@ public class ClientMain {
 
             if (responseCode < 300) {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nLogged in as " + args[1] + "." + EscapeSequences.RESET_TEXT_COLOR);
+                listGames();
                 System.out.flush();
                 isLoggedIn = true;
             } else {
@@ -271,6 +280,7 @@ public class ClientMain {
 
             if (responseCode < 300) {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nLogged in as \"" + args[1] + "\"." + EscapeSequences.RESET_TEXT_COLOR);
+                listGames();
                 System.out.flush();
                 isLoggedIn = true;
             } else {

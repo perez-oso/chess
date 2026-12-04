@@ -206,4 +206,9 @@ public class ChessGame {
         return this.board;
 //        throw new RuntimeException("Not implemented");
     }
+
+    @Override
+    public String toString() {
+        return this.getBoard().toString();
+    }
 }
