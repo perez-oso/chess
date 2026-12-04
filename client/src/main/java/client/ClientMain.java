@@ -122,13 +122,15 @@ public class ClientMain {
         } else {
             GameData game = cachedGames.get(Integer.parseInt(args[1]));
             System.out.println("\n" + game.game().getBoard().toString(true) +
-                    printUsernames(game.whiteUsername(), game.blackUsername()));
+                    gameDataToString(game));
+            System.out.flush();
         }
     }
 
-    static String printUsernames(String whiteUsername, String blackUsername) {
-        return (whiteUsername == null ? "____" : whiteUsername) + " (white) vs. " +
-                (blackUsername == null ? "____" : blackUsername) + " (black)";
+    static String gameDataToString(GameData game) {
+        return (game.gameName() + ": " +
+                (game.whiteUsername() == null ? "____" : game.whiteUsername()) + " (white) vs. " +
+                (game.blackUsername() == null ? "____" : game.blackUsername()) + " (black)");
     }
 
     static void joinGame(String[] args) throws Exception {
@@ -143,7 +145,7 @@ public class ClientMain {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame joined successfully as " + args[2] + ".\n" + EscapeSequences.RESET_TEXT_COLOR);
                 GameData game = cachedGames.get(Integer.parseInt(args[1]));
                 System.out.println(game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")) +
-                        printUsernames(game.whiteUsername(), game.blackUsername()));
+                        gameDataToString(game));
                 System.out.println();
                 System.out.flush();
             } else {
@@ -179,7 +181,7 @@ public class ClientMain {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_WHITE +
                         ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " \"" +
                         game.gameName() + "\": " +
-                        printUsernames(game.whiteUsername(), game.blackUsername()));
+                        gameDataToString(game));
             }
 
             System.out.print(EscapeSequences.RESET_TEXT_COLOR);
