@@ -39,65 +39,65 @@ public class ChessBoard {
         StringBuilder boardString = new StringBuilder();
         int[] bounds = teamColor == WHITE ? new int[]{8, 0, 1, 9} : new int[]{1, 9, 8, 0};
         int increment = teamColor == WHITE ? 1 : -1;
+        boolean isDark = teamColor == WHITE;
+        boardString.append("   Ａ  Ｂ  Ｃ  Ｄ  Ｅ  Ｆ  Ｇ  Ｈ\n");
 
         for (int row = bounds[0]; row != bounds[1]; row -= increment) {
+            boardString.append(row + " ");
+
             for (int column = bounds[2]; column != bounds[3]; column += increment) {
                 ChessPosition currentPosition = new ChessPosition(row, column);
-                boardString.append("|");
+
+                if (column != bounds[2]) {
+                    isDark = !isDark;
+                }
+
+                if(isDark) {
+                    boardString.append("[48;5;242m");
+                } else {
+                    boardString.append("[48;5;22m");
+                }
 
                 if (!this.activePieces.containsKey(currentPosition)) {
-                    boardString.append(" ");
+                    boardString.append("   ");
                     continue;
                 }
 
                 ChessPiece piece = this.activePieces.get(currentPosition);
 
                 if (piece.getTeamColor() == ChessGame.TeamColor.BLACK) {
-                    switch(piece.pieceType) {
-                        case PAWN:
-                            boardString.append("p");
-                            break;
-                        case KNIGHT:
-                            boardString.append("n");
-                            break;
-                        case QUEEN:
-                            boardString.append("q");
-                            break;
-                        case KING:
-                            boardString.append("k");
-                            break;
-                        case ROOK:
-                            boardString.append("r");
-                            break;
-                        case BISHOP:
-                            boardString.append("b");
-                            break;
-                    }
-                } else {
-                    switch(piece.pieceType) {
-                        case PAWN:
-                            boardString.append("P");
-                            break;
-                        case KNIGHT:
-                            boardString.append("N");
-                            break;
-                        case QUEEN:
-                            boardString.append("Q");
-                            break;
-                        case KING:
-                            boardString.append("K");
-                            break;
-                        case ROOK:
-                            boardString.append("R");
-                            break;
-                        case BISHOP:
-                            boardString.append("B");
-                            break;
-                    }
+                    boardString.append("[38;5;0m");
                 }
+
+                boardString.append(" ");
+
+                switch(piece.pieceType) {
+                    case PAWN:
+                        boardString.append("♟");
+                        break;
+                    case KNIGHT:
+                        boardString.append("♞");
+                        break;
+                    case QUEEN:
+                        boardString.append("♛");
+                        break;
+                    case KING:
+                        boardString.append("♚");
+                        break;
+                    case ROOK:
+                        boardString.append("♜");
+                        break;
+                    case BISHOP:
+                        boardString.append("♝");
+                        break;
+                }
+
+                boardString.append(" ");
             }
-                boardString.append("|");
-                boardString.append("\n");
+
+            boardString.append("[49m");
+            boardString.append("[39m");
+            boardString.append("\n");
         }
 
         return boardString.toString();
