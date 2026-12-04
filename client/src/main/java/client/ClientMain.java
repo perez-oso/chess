@@ -11,7 +11,7 @@ import java.util.*;
 
 public class ClientMain {
     public static ServerFacade facade;
-    public static Map<Integer, GameData> gameNumbers = new HashMap<>();
+    public static List<GameData> gameNumbers = new ArrayList<>();
 
     public static void main(String[] args) {
         System.out.println("♕ Welcome to 240 Chess Client. Type 'help' to get started. ♕");
@@ -79,7 +79,7 @@ public class ClientMain {
                 System.err.println("Command not recognized. Type 'help' if needed.\n");
                 System.err.flush();
             } catch (Exception ex) {
-                System.err.println("An error occurred. Please try again or enter 'help'.\n" + ex.getMessage());
+                System.err.println("Unable to process your command. Please try again or enter 'help'.\n");// + ex.getMessage());
                 System.err.flush();
             }
         }
@@ -123,32 +123,35 @@ public class ClientMain {
     }
 
     static void joinGame(String[] args) throws Exception {
-//        if (args.length != 3 || !(args[2].equalsIgnoreCase("BLACK") || args[2].equalsIgnoreCase("WHITE"))) {
-//            System.err.println("Usage: join <ID> <WHITE|BLACK>\n");
-//            System.err.flush();
-//        } else {
-//            int responseCode = facade.joinGame(gameNumbers.get(Integer.parseInt(args[1])).gameID(), args[2].toUpperCase());
-//
-//            if (responseCode < 300) {
-//                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame joined successfully as " + args[2] + ".\n" + EscapeSequences.RESET_TEXT_COLOR);
-//                ChessBoard board = new ChessBoard();
-//                board.resetBoard();
-//                System.out.println(board.toString(args[2].equalsIgnoreCase("WHITE")));
-//                System.out.flush();
-//            } else {
-//                String error = switch (responseCode) {
-//                    case 400 -> "Please try again. Make sure to use the numeric game ID and either BLACK or WHITE for the team color.";
-//                    case 401 -> "User is not logged in.";
-//                    case 403 -> args[2] + " player is already taken.";
-//                    case 500 -> "A server error occurred. Please try again.";
-//                    default -> "An unknown error occurred. Please try again.";
-//                };
-//
-//                listGames();
-//                System.err.println(error);
-//                System.err.flush();
-//            }
-//        }
+        int gameNumber;
+
+        if (args.length != 3
+                || (!args[2].equalsIgnoreCase("BLACK") && !args[2].equalsIgnoreCase("WHITE"))) {
+            System.err.println("Usage: join <ID> <WHITE|BLACK>\n");
+            System.err.flush();
+        } else {
+            int responseCode = facade.joinGame(gameNumbers.get(Integer.parseInt(args[1])).gameID(), args[2].toUpperCase());
+
+            if (responseCode < 300) {
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame joined successfully as " + args[2] + ".\n" + EscapeSequences.RESET_TEXT_COLOR);
+                ChessBoard board = new ChessBoard();
+                board.resetBoard();
+                System.out.println(board.toString(args[2].equalsIgnoreCase("WHITE")));
+                System.out.flush();
+            } else {
+                String error = switch (responseCode) {
+                    case 400 -> "Please try again. Make sure to use the game number and either BLACK or WHITE for the team color.";
+                    case 401 -> "User is not logged in.";
+                    case 403 -> args[2] + " player is already taken.";
+                    case 500 -> "A server error occurred. Please try again.";
+                    default -> "An unknown error occurred. Please try again.";
+                };
+
+                listGames();
+                System.err.println(error);
+                System.err.flush();
+            }
+        }
     }
 
     static void listGames() throws Exception {
@@ -157,18 +160,21 @@ public class ClientMain {
         if (response.responseCode() < 300) {
             System.out.print("\nActive Games: \n" + EscapeSequences.SET_TEXT_COLOR_GREEN);
             var games = response.games();
+            gameNumbers.clear();
+            gameNumbers.add(null);
             int gameNumber = 0;
 
             for (var game : games) {
-                gameNumbers.put(++gameNumber, game);
+                gameNumbers.add(game);
 
-                System.out.print(gameNumber + ": " +
-                        game.gameName() + " " +
-                        (game.whiteUsername() == null ? "____ " : game.whiteUsername()) + " (white) vs." +
-                        (game.blackUsername() == null ? "____" : game.blackUsername()) + "(black)\n");
+                System.out.print(EscapeSequences.SET_TEXT_COLOR_WHITE +
+                        ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " \"" +
+                        game.gameName() + "\": " +
+                        (game.whiteUsername() == null ? "____" : game.whiteUsername()) + " (white) vs. " +
+                        (game.blackUsername() == null ? "____" : game.blackUsername()) + " (black)\n");
             }
 
-            System.out.println(EscapeSequences.RESET_TEXT_COLOR);
+            System.out.print(EscapeSequences.RESET_TEXT_COLOR);
             System.out.flush();
         } else {
             String error = switch (response.responseCode()) {
