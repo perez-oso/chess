@@ -3,19 +3,12 @@ package dataaccess;
 import chess.ChessGame;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import kotlin.TuplesKt;
 import model.*;
 import static java.sql.Statement.RETURN_GENERATED_KEYS;
 import static java.sql.Types.NULL;
 
-import javax.lang.model.type.PrimitiveType;
-import javax.swing.plaf.basic.BasicInternalFrameTitlePane;
-import javax.xml.crypto.Data;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 
 public class MySQLDataAccess implements DataAccess {
@@ -127,8 +120,8 @@ public class MySQLDataAccess implements DataAccess {
         }
     }
 
-    public Map<Integer, String> getGamesList() {
-        Map<Integer, String> gamesList = new HashMap<>(){};
+    public Collection<GameData> getGamesList() {
+        Collection<GameData> gamesList = new ArrayList<>(){};
 
         try (Connection conn = DatabaseManager.getConnection()) {
             var statement = "SELECT gameData FROM games";
@@ -136,7 +129,7 @@ public class MySQLDataAccess implements DataAccess {
                 try (ResultSet rs = preparedStatement.executeQuery()){
                     while (rs.next()) {
                         GameData game = readGame(rs);
-                        gamesList.put(game.gameID(), game.gameName());
+                        gamesList.add(game);
                     }
                 }
             }

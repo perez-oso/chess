@@ -14,7 +14,7 @@ import static chess.ChessPiece.PieceType.KING;
  */
 public class ChessBoard {
 
-    Map<ChessPosition, ChessPiece> activePieces;
+    Map<String, ChessPiece> activePieces = new HashMap<>();
 
     @Override
     public boolean equals(Object o) {
@@ -31,39 +31,40 @@ public class ChessBoard {
     }
 
     public ChessBoard() {
-        activePieces = new HashMap<ChessPosition, ChessPiece>() {};
-        return;
     }
 
     public String toString(ChessGame.TeamColor teamColor) {
+        return this.toString(teamColor == WHITE);
+    }
+
+    public String toString(boolean asWhitePlayer) {
         StringBuilder boardString = new StringBuilder();
-        int[] bounds = teamColor == WHITE ? new int[]{8, 0, 1, 9} : new int[]{1, 9, 8, 0};
-        int increment = teamColor == WHITE ? 1 : -1;
-        boolean isDark = teamColor == WHITE;
+
+        int[] rowBounds = asWhitePlayer ? new int[]{8, 0} : new int[]{1, 9};
+        int[] columnBounds = asWhitePlayer ? new int[]{1, 9} : new int[]{8, 0};
+        int increment = asWhitePlayer ? 1 : -1;
+
+        boolean isDarkSquare = asWhitePlayer;
         boardString.append("   Ａ  Ｂ  Ｃ  Ｄ  Ｅ  Ｆ  Ｇ  Ｈ\n");
 
-        for (int row = bounds[0]; row != bounds[1]; row -= increment) {
+        for (int row = rowBounds[0]; row != rowBounds[1]; row -= increment) {
             boardString.append(row + " ");
 
-            for (int column = bounds[2]; column != bounds[3]; column += increment) {
+            for (int column = columnBounds[0]; column != columnBounds[1]; column += increment) {
                 ChessPosition currentPosition = new ChessPosition(row, column);
 
-                if (column != bounds[2]) {
-                    isDark = !isDark;
+                if (column != columnBounds[0]) {
+                    isDarkSquare = !isDarkSquare;
                 }
 
-                if(isDark) {
-                    boardString.append("[48;5;242m");
-                } else {
-                    boardString.append("[48;5;22m");
-                }
+                boardString.append("[48;5;" + (isDarkSquare ? "242m" : "22m"));
 
-                if (!this.activePieces.containsKey(currentPosition)) {
+                if (!this.activePieces.containsKey(currentPosition.toString())) {
                     boardString.append("   ");
                     continue;
                 }
 
-                ChessPiece piece = this.activePieces.get(currentPosition);
+                ChessPiece piece = this.activePieces.get(currentPosition.toString());
 
                 if (piece.getTeamColor() == ChessGame.TeamColor.BLACK) {
                     boardString.append("[38;5;0m");
@@ -113,7 +114,10 @@ public class ChessBoard {
      */
 
     public void addPiece(ChessPosition position, ChessPiece piece) {
-//        throw new RuntimeException("Not implemented");
+        this.activePieces.put(position.toString(), piece);
+    }
+
+    public void addPiece(String position, ChessPiece piece) {
         this.activePieces.put(position, piece);
     }
 
@@ -126,7 +130,7 @@ public class ChessBoard {
      */
     public ChessPiece getPiece(ChessPosition position) {
 //        throw new RuntimeException("Not implemented");
-        return this.activePieces.get(position);
+        return this.activePieces.get(position.toString());
     }
 
     /**
@@ -153,32 +157,32 @@ public class ChessBoard {
 
         currentPiece = new ChessPiece(color, ChessPiece.PieceType.ROOK);
         currentPosition = new ChessPosition(row, 1);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
         currentPiece = new ChessPiece(color, ChessPiece.PieceType.ROOK);
         currentPosition = new ChessPosition(row, 8);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
 
         currentPiece = new ChessPiece(color, ChessPiece.PieceType.KNIGHT);
         currentPosition = new ChessPosition(row, 2);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
         currentPiece = new ChessPiece(color, ChessPiece.PieceType.KNIGHT);
         currentPosition = new ChessPosition(row, 7);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
 
         currentPiece = new ChessPiece(color, ChessPiece.PieceType.BISHOP);
         currentPosition = new ChessPosition(row, 3);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
         currentPiece = new ChessPiece(color, ChessPiece.PieceType.BISHOP);
         currentPosition = new ChessPosition(row, 6);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
 
         currentPiece = new ChessPiece(color, ChessPiece.PieceType.QUEEN);
         currentPosition = new ChessPosition(row, 4);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
 
         currentPiece = new ChessPiece(color, KING);
         currentPosition = new ChessPosition(row, 5);
-        activePieces.put(currentPosition, currentPiece);
+        activePieces.put(currentPosition.toString(), currentPiece);
 
         row = 7;
 
@@ -189,7 +193,7 @@ public class ChessBoard {
         for (int col = 1; col <= 8; col++) {
             currentPiece = new ChessPiece(color, ChessPiece.PieceType.PAWN);
             currentPosition = new ChessPosition(row, col);
-            activePieces.put(currentPosition, currentPiece);
+            activePieces.put(currentPosition.toString(), currentPiece);
         }
     }
 
@@ -199,22 +203,21 @@ public class ChessBoard {
         for (var entry : this.activePieces.entrySet()) {
             if (entry.getValue().getTeamColor() == teamColor) {
                 if (entry.getValue().getPieceType() == KING) {
-                    kingPosition = entry.getKey();
+                    kingPosition = new ChessPosition(entry.getKey());
                     break;
                 }
             }
         }
 
-//        System.out.println("DEBUG: KING @ " + kingPosition);
         return kingPosition;
     }
 
     public Collection<ChessMove> getTeamMoves(ChessGame.TeamColor teamColor) {
-        Collection<ChessMove> teamMoves = new ArrayList<ChessMove>();
+        Collection<ChessMove> teamMoves = new ArrayList<>();
 
         for (var entry : this.activePieces.entrySet()) {
             if (entry.getValue().getTeamColor() == teamColor) {
-                Collection<ChessMove> pieceMoves = entry.getValue().pieceMoves(this, entry.getKey());
+                Collection<ChessMove> pieceMoves = entry.getValue().pieceMoves(this, new ChessPosition(entry.getKey()));
                 teamMoves.addAll(pieceMoves);
             }
         }
@@ -241,9 +244,9 @@ public class ChessBoard {
 
         for (var entry : this.activePieces.keySet()) {
             currentPiece = this.activePieces.get(entry);
-            if (Objects.equals(entry, move.getStartPosition())) {
+            if (Objects.equals(new ChessPosition(entry), move.getStartPosition())) {
                 newBoard.addPiece(move.getEndPosition(), currentPiece);
-            } else if (!Objects.equals(entry, move.getEndPosition())) {
+            } else if (!Objects.equals(new ChessPosition(entry), move.getEndPosition())) {
                 newBoard.addPiece(entry, currentPiece);
             }
         }

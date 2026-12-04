@@ -2,6 +2,7 @@ package client;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import model.GameData;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -16,10 +17,10 @@ public class ServerFacade {
     private String authToken = "";
     private static final String url = "http://localhost:8080/";
 
-    public int joinGame(int gameID, String playerColor) throws Exception {
+    public int joinGame(String gameID, String playerColor) throws Exception {
         HttpResponse<String> response = prepareRequest("PUT", "game",
                 String.format("{\"playerColor\":\"%s\"," +
-                                "\"gameID\":\"%d\"}",
+                                "\"gameID\":\"%s\"}",
                         playerColor, gameID));
 
         return response.statusCode();
@@ -28,11 +29,10 @@ public class ServerFacade {
     public GameListResponse listGames() throws Exception {
         HttpResponse<String> response = prepareRequest("GET", "game", null);
 
-        var responseData = new Gson().fromJson(response.body(), Map.class);
-        Type setType = new TypeToken<Map<Integer, String>>(){}.getType();
-        Map<Integer, String> gameList = new Gson().fromJson(responseData.get("games").toString(), setType);
+        Type responseDataType = new TypeToken<Map<String, Collection<GameData>>>(){}.getType();
+        Map<String, Collection<GameData>> responseData = new Gson().fromJson(response.body(), responseDataType);
 
-        return new GameListResponse(response.statusCode(), gameList);
+        return new GameListResponse(response.statusCode(), responseData.get("games"));
     }
 
     public int createGame(String gameName) throws Exception {

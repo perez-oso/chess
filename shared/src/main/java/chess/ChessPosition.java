@@ -15,19 +15,25 @@ public class ChessPosition {
             return false;
         }
         ChessPosition that = (ChessPosition) o;
-        return r == that.r && c == that.c;
+        return row == that.row && column == that.column;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(r, c);
+        return Objects.hash(row, column);
     }
 
-    int r, c;
+    int row, column;
 
-    public ChessPosition(int row, int col) {
-        this.r = row;
-        this.c = col;
+    public ChessPosition(int r, int c) {
+        this.row = r;
+        this.column = c;
+    }
+
+    public ChessPosition(String coordinates) {
+        String[] parts = coordinates.replace("{", "").replace("}", "").split(",");
+        this.row = Integer.parseInt(parts[0].trim());
+        this.column = Integer.parseInt(parts[1].trim());
     }
 
     /**
@@ -36,7 +42,7 @@ public class ChessPosition {
      */
     public int getRow() {
 //        throw new RuntimeException("Not implemented");
-        return this.r;
+        return this.row;
     }
 
     /**
@@ -45,7 +51,7 @@ public class ChessPosition {
      */
     public int getColumn() {
 //        throw new RuntimeException("Not implemented");
-        return this.c;
+        return this.column;
     }
 
     @Override

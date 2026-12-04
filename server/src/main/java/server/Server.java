@@ -114,18 +114,6 @@ public class Server {
     }
 
     private void listGames(Context ctx) {
-        ExclusionStrategy strategy = new ExclusionStrategy() {
-            @Override
-            public boolean shouldSkipClass(Class<?> klass) {
-                return false;
-            }
-
-            @Override
-            public boolean shouldSkipField(FieldAttributes field) {
-                return field.getName().equals("game");
-            }
-        };
-
         try {
             ListGamesRequest listGamesRequest;
 
@@ -138,10 +126,7 @@ public class Server {
             }
 
             ListGamesResult listGamesResult = chessService.listGames(listGamesRequest);
-            Gson gson = new GsonBuilder()
-                .addSerializationExclusionStrategy(strategy)
-                .create();
-            ctx.result(gson.toJson(listGamesResult)).status(200);
+            ctx.result(new Gson().toJson(listGamesResult)).status(200);
         } catch (DataAccessException ex) {ctx.result(ex.toJson()).status(500);
         } catch (UnauthorizedException ex) {ctx.result(ex.toJson()).status(401);}
     }
