@@ -16,7 +16,7 @@ public class ClientMain {
     public static void main(String[] args) {
         System.out.println("♕ Welcome to 240 Chess Client. Type 'help' to get started. ♕");
         boolean isLoggedIn = false;
-        facade = new ServerFacade();
+        facade = new ServerFacade(args.length > 0 ? Integer.parseInt(args[0]) : 8080);
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
@@ -151,7 +151,9 @@ public class ClientMain {
             int responseCode = facade.joinGame(cachedGames.get(Integer.parseInt(args[1])).gameID(), args[2].toUpperCase());
 
             if (responseCode < 300) {
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame joined successfully as " + args[2] + ".\n" + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
+                        "\nGame joined successfully as " + args[2] +
+                        ".\n" + EscapeSequences.RESET_TEXT_COLOR);
                 GameData game = cachedGames.get(Integer.parseInt(args[1]));
                 System.out.println(gameDataToString(game) + "\n\n" +
                         game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")));
@@ -214,7 +216,9 @@ public class ClientMain {
             int responseCode = facade.createGame(args[1]);
 
             if (responseCode < 300) {
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame \"" + args[1] + "\" created successfully." + EscapeSequences.RESET_TEXT_COLOR);
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
+                        "\nGame \"" + args[1] + "\" created successfully." +
+                        EscapeSequences.RESET_TEXT_COLOR);
                 listGames();
                 System.out.flush();
             } else {

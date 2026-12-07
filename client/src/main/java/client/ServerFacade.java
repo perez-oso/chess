@@ -13,9 +13,14 @@ import java.net.http.HttpResponse;
 import java.util.*;
 
 public class ServerFacade {
-    private static final HttpClient client = HttpClient.newHttpClient();
-    private String authToken = "";
-    private static final String url = "http://localhost:8080/";
+    private static final HttpClient CLIENT = HttpClient.newHttpClient();
+    private String AUTH_TOKEN = "";
+    private static String URL;
+
+    public ServerFacade(int port) {
+        AUTH_TOKEN = "";
+        URL = "http://localhost:" + port + "/";
+    }
 
     public int joinGame(int gameID, String playerColor) throws Exception {
         HttpResponse<String> response = prepareRequest("PUT", "game",
@@ -46,7 +51,7 @@ public class ServerFacade {
         HttpResponse<String> response = prepareRequest("DELETE", "session", null);
 
         if (response.statusCode() < 300) {
-            authToken = "";
+            AUTH_TOKEN = "";
         }
 
         return response.statusCode();
@@ -61,7 +66,7 @@ public class ServerFacade {
         var responseData = new Gson().fromJson(response.body(), Map.class);
 
         if (response.statusCode() < 300) {
-            authToken = responseData.get("authToken").toString();
+            AUTH_TOKEN = responseData.get("authToken").toString();
         }
 
         return response.statusCode();
@@ -77,23 +82,23 @@ public class ServerFacade {
        var responseData = new Gson().fromJson(response.body(), Map.class);
 
        if (response.statusCode() < 300) {
-           authToken = responseData.get("authToken").toString();
+           AUTH_TOKEN = responseData.get("authToken").toString();
        }
 
        return response.statusCode();
     }
 
     public HttpResponse<String> prepareRequest (String method, String urlPath, String body) throws Exception {
-        return sendRequest(url + urlPath, method, body);
+        return sendRequest(URL + urlPath, method, body);
     }
 
     private HttpResponse<String> sendRequest(String url, String method, String body)
             throws InterruptedException, IOException {
         var request = HttpRequest.newBuilder(URI.create(url))
-                .header("authorization", this.authToken)
+                .header("authorization", this.AUTH_TOKEN)
                 .method(method, requestBodyPublisher(body))
                 .build();
-        return client.send(request, HttpResponse.BodyHandlers.ofString());
+        return CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
     private static HttpRequest.BodyPublisher requestBodyPublisher(String body) throws IOException {

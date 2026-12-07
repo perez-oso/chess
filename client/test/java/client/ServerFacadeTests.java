@@ -2,14 +2,12 @@ package client;
 
 import org.junit.Assert;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.params.shadow.com.univocity.parsers.common.Context;
 import server.Server;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.lang.reflect.Method;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
-import ui.EscapeSequences;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -22,11 +20,12 @@ public class ServerFacadeTests {
 
     private static Server server;
 
-    private static final InputStream originalIn = System.in;
-    private static final PrintStream originalOut = System.out;
-    private static final PrintStream originalErr = System.err;
+    private static final InputStream ORIGINAL_IN = System.in;
+    private static final PrintStream ORIGINAL_OUT = System.out;
+    private static final PrintStream ORIGINAL_ERR = System.err;
     private static ByteArrayOutputStream outContent;
     private static ByteArrayOutputStream errContent;
+    private static String port = "8080";
 
     void simulateInput(String...input) {
         String simulatedInput = "";
@@ -36,13 +35,13 @@ public class ServerFacadeTests {
             simulatedInput = simulatedInput + entry + System.lineSeparator();
         }
         System.setIn(new ByteArrayInputStream((simulatedInput.getBytes(StandardCharsets.UTF_8))));
-        ClientMain.main(null);
+        ClientMain.main(new String[]{port});
     }
 
     @BeforeAll
     public static void init() {
         server = new Server();
-        var port = server.run(8080);
+        port = String.valueOf(server.run(0));
         System.out.println("Started test HTTP server on " + port);
         outContent = new ByteArrayOutputStream();
         errContent = new ByteArrayOutputStream();
@@ -61,9 +60,9 @@ public class ServerFacadeTests {
 
     @AfterAll
     static void stopServer() {
-        System.setIn(originalIn);
-        System.setOut(originalOut);
-        System.setErr(originalErr);
+        System.setIn(ORIGINAL_IN);
+        System.setOut(ORIGINAL_OUT);
+        System.setErr(ORIGINAL_ERR);
 
         server.stop();
     }
@@ -74,29 +73,26 @@ public class ServerFacadeTests {
         System.setIn(new ByteArrayInputStream((simulatedInput.getBytes(StandardCharsets.UTF_8))));
 
         assertTimeoutPreemptively(Duration.ofSeconds(1), ()-> {
-           ClientMain.main(null);
+           ClientMain.main(new String[]{port});
         });
         Assertions.assertTrue(true);
     }
 
     @Test
-    public void Register() {
+    public void register() {
         simulateInput("register jolkien rolkien tolkien");
-//        System.setOut(originalOut);
-//        System.out.println("DEBUG: " + outContent.toString(StandardCharsets.UTF_8) + "!!!");
-//        System.out.println("DEBUG: " + errContent.toString(StandardCharsets.UTF_8) + "!!!");
         Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("Logged in"));
     }
 
     @Test
-    public void RegisterMissingArgs() {
+    public void registerMissingArgs() {
         simulateInput("register jolkien");
 
         Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("Usage"));
     }
 
     @Test
-    public void CantRegisterDuplicate() {
+    public void cantRegisterDuplicate() {
         simulateInput("register jolkien rolkien tolkien");
         simulateInput("register jolkien rolkien tolkien");
 
@@ -104,7 +100,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void Login() {
+    public void login() {
         simulateInput("register jolkien rolkien tolkien");
         simulateInput("login jolkien rolkien");
 
@@ -112,7 +108,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantLoginMissingArgs() {
+    public void cantLoginMissingArgs() {
         simulateInput("register jolkien rolkien tolkien");
         simulateInput("login jolkien");
 
@@ -120,14 +116,14 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantLoginNotRegistered() {
+    public void cantLoginNotRegistered() {
         simulateInput("login jolkien rolkien");
 
         Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("Incorrect"));
     }
 
     @Test
-    public void CantLoginBadPassword() {
+    public void cantLoginBadPassword() {
         simulateInput("register jolkien rolkien tolkien");
         simulateInput("login jolkien tolkien");
 
@@ -135,7 +131,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void HelpChangesAfterLogin() {
+    public void helpChangesAfterLogin() {
         simulateInput("help");
          Assert.assertFalse(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
         simulateInput("register jolkien rolkien tolkien","help");
@@ -143,14 +139,14 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void Logout() {
+    public void logout() {
         simulateInput("register jolkien rolkien tolkien", "logout");
 
         Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("Logged out"));
     }
 
     @Test
-    public void CreateGame() {
+    public void createGame() {
         String gameName = "game1";
         simulateInput("register jolkien rolkien tolkien", "create " + gameName);
         Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("created successfully"));
@@ -159,14 +155,14 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantCreateGameMissingArgs() {
+    public void cantCreateGameMissingArgs() {
         simulateInput("register jolkien rolkien tolkien", "create");
 
         Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("Usage"));
     }
 
     @Test
-    public void ListGames() {
+    public void listGames() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien", "create " + gameNames[0], "create " + gameNames[1], "create " + gameNames[2]);
         simulateInput("login jolkien rolkien","list");
@@ -177,7 +173,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void JoinGame() {
+    public void joinGame() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien",
                 "create " + gameNames[0],
@@ -189,7 +185,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantJoinGameMissingArgs() {
+    public void cantJoinGameMissingArgs() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien",
                 "create " + gameNames[0],
@@ -198,7 +194,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantJoinGameColorTaken() {
+    public void cantJoinGameColorTaken() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien",
                 "create " + gameNames[0], "list",
@@ -207,7 +203,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantJoinGameDoesntExist() {
+    public void cantJoinGameDoesntExist() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien",
                 "create " + gameNames[0], "list",
@@ -216,7 +212,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void ObserveGame() {
+    public void observeGame() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien",
                 "create " + gameNames[0], "list",
@@ -225,7 +221,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantObserveGameDoesntExist() {
+    public void cantObserveGameDoesntExist() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien",
                 "create " + gameNames[0], "list",
@@ -234,7 +230,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantObserveGameMissingArgs() {
+    public void cantObserveGameMissingArgs() {
         String[] gameNames = {"game1", "game2", "game3"};
         simulateInput("register jolkien rolkien tolkien",
                 "create " + gameNames[0], "list",
@@ -243,7 +239,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void UnknownCommand() {
+    public void unknownCommand() {
         simulateInput("check");
         Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("not recognized"));
         simulateInput("register jolkien rolkien tolkien","check");
