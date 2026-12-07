@@ -1,6 +1,5 @@
 package client;
 
-import org.junit.Assert;
 import org.junit.jupiter.api.*;
 import server.Server;
 
@@ -132,9 +131,9 @@ public class ServerFacadeTests {
     @Test
     public void helpChangesAfterLogin() {
         simulateInput("help");
-        Assert.assertFalse(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
+        Assertions.assertFalse(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
         simulateInput("register jolkien rolkien tolkien","help");
-        Assert.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
+        Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
     }
 
     @Test
