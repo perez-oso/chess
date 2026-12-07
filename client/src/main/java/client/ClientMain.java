@@ -13,6 +13,8 @@ public class ClientMain {
     public static ServerFacade facade;
     public static List<GameData> cachedGames = new ArrayList<>();
 
+    public
+
     public static void main(String[] args) {
         System.out.println("♕ Welcome to 240 Chess Client. Type 'help' to get started. ♕");
         boolean isLoggedIn = false;
@@ -121,16 +123,17 @@ public class ClientMain {
             System.err.flush();
         } else {
             GameData game = cachedGames.get(Integer.parseInt(args[1]));
-            System.out.println("\n" + game.game().getBoard().toString(true) +
-                    gameDataToString(game));
+            System.out.println("\n" + gameDataToString(game) + "\n\n" +
+                    game.game().getBoard().toString(true));
             System.out.flush();
         }
     }
 
     static String gameDataToString(GameData game) {
-        return (game.gameName() + ": " +
+        return EscapeSequences.SET_TEXT_COLOR_GREEN + game.gameName() + ": " +
                 (game.whiteUsername() == null ? "____" : game.whiteUsername()) + " (white) vs. " +
-                (game.blackUsername() == null ? "____" : game.blackUsername()) + " (black)");
+                (game.blackUsername() == null ? "____" : game.blackUsername()) + " (black)" +
+                EscapeSequences.RESET_TEXT_COLOR;
     }
 
     static void joinGame(String[] args) throws Exception {
@@ -144,9 +147,8 @@ public class ClientMain {
             if (responseCode < 300) {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame joined successfully as " + args[2] + ".\n" + EscapeSequences.RESET_TEXT_COLOR);
                 GameData game = cachedGames.get(Integer.parseInt(args[1]));
-                System.out.println(game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")) +
-                        gameDataToString(game));
-                System.out.println();
+                System.out.println(gameDataToString(game) + "\n\n" +
+                        game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")));
                 System.out.flush();
             } else {
                 String error = switch (responseCode) {
@@ -180,7 +182,6 @@ public class ClientMain {
 
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_WHITE +
                         ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " \"" +
-                        game.gameName() + "\": " +
                         gameDataToString(game));
             }
 

@@ -21,6 +21,23 @@ public class ChessService {
         return UUID.randomUUID().toString();
     }
 
+    public GameData getGame(int gameID) throws BadRequestException, DataAccessException {
+        GameData gameData;
+
+        try {
+            gameData = dataAccess.getGame(gameID);
+        } catch (Exception ex) {
+            throw new DataAccessException("Error: " + ex.getMessage());
+        }
+
+        if (gameData == null) {
+            throw new BadRequestException("Error: game ID is invalid.");
+        }
+
+        return gameData;
+    }
+
+
     public RegisterResult registerUser(RegisterRequest registerRequest) throws AlreadyTakenException, DataAccessException, BadRequestException {
             UserData userData;
 

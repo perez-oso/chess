@@ -8,6 +8,7 @@ import com.google.gson.GsonBuilder;
 import dataaccess.*;
 import io.javalin.*;
 import io.javalin.http.Context;
+import org.jetbrains.annotations.NotNull;
 import service.*;
 
 import java.util.Map;
@@ -22,17 +23,21 @@ public class Server {
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .post("/user", this::registerUser)
                 .post("/session", this::login)
-                .exception(Exception.class, this::exceptionHandler)
                 .delete("/db", this::clear)
                 .delete("/session", this::logout)
                 .get("/game", this::listGames)
                 .post("/game", this::createGame)
-                .put("/game", this::joinGame);
+                .put("/game", this::joinGame)
+//                .get("/game/id", this::getGame);
+
         ;
 
         // Register your endpoints and exception handlers here.
 
     }
+
+//    private void getGame(Context ctx) {
+//    }
 
     public int run(int desiredPort) {
         javalin.start(desiredPort);
@@ -41,10 +46,6 @@ public class Server {
 
     public void stop() {
         javalin.stop();
-    }
-
-    private void exceptionHandler(Exception ex, Context ctx) {
-
     }
 
     private void clear(Context ctx) {
