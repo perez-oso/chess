@@ -132,9 +132,9 @@ public class ServerFacadeTests {
     @Test
     public void helpChangesAfterLogin() {
         simulateInput("help");
-         Assert.assertFalse(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
+        Assert.assertFalse(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
         simulateInput("register jolkien rolkien tolkien","help");
-         Assert.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
+        Assert.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("logout"));
     }
 
     @Test
