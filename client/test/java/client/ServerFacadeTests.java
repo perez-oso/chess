@@ -2,7 +2,9 @@ package client;
 
 import org.junit.jupiter.api.*;
 import server.Server;
-
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import java.time.Duration;
+import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -14,11 +16,11 @@ public class ServerFacadeTests {
 
     private static Server server;
 
-    private final InputStream originalIn = System.in;
-    private final PrintStream originalOut = System.out;
-    private final PrintStream originalErr = System.err;
-    private ByteArrayOutputStream outContent;
-    private ByteArrayOutputStream errContent;
+    private static final InputStream originalIn = System.in;
+    private static final PrintStream originalOut = System.out;
+    private static final PrintStream originalErr = System.err;
+    private static ByteArrayOutputStream outContent;
+    private static ByteArrayOutputStream errContent;
 
     void prepareInput(String input) {
         String simulatedInput = input + System.lineSeparator();
@@ -30,29 +32,42 @@ public class ServerFacadeTests {
         server = new Server();
         var port = server.run(8080);
         System.out.println("Started test HTTP server on " + port);
-    }
-
-    void setStreams() {
+        outContent = new ByteArrayOutputStream();
+        errContent = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outContent));
         System.setErr(new PrintStream(errContent));
     }
 
     @AfterAll
     static void stopServer() {
-        server.stop();
-    }
-
-    void resetStreams(){
         System.setIn(originalIn);
         System.setOut(originalOut);
         System.setErr(originalErr);
+        server.stop();
     }
 
 
-    @Test
-    public void helpTest() {
 
+    @Test
+    public void quitTest() {
+        prepareInput("quit");
+
+        assertTimeoutPreemptively(Duration.ofSeconds(1), ()-> {
+           ClientMain.main(null);
+        });
         Assertions.assertTrue(true);
+    }
+
+    @Test
+    public void Register() {
+        prepareInput("register jolkien rolkien tolkien");
+
+        ClientMain.main(null);
+        System.setOut(originalOut);
+//        System.out.println("DEBUG: " + outContent.toString(StandardCharsets.UTF_8) + "!!!");
+//        System.out.println("DEBUG: " + errContent.toString(StandardCharsets.UTF_8) + "!!!");
+        Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("registered"));
+        Assertions.assertNull(errContent.toString(StandardCharsets.UTF_8));
     }
 
 }

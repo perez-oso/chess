@@ -13,8 +13,6 @@ public class ClientMain {
     public static ServerFacade facade;
     public static List<GameData> cachedGames = new ArrayList<>();
 
-    public
-
     public static void main(String[] args) {
         System.out.println("♕ Welcome to 240 Chess Client. Type 'help' to get started. ♕");
         boolean isLoggedIn = false;
