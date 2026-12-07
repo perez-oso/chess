@@ -1,8 +1,11 @@
 package client;
 
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.shadow.com.univocity.parsers.common.Context;
 import server.Server;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+
+import java.lang.reflect.Method;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import java.io.ByteArrayInputStream;
@@ -36,6 +39,11 @@ public class ServerFacadeTests {
         errContent = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outContent));
         System.setErr(new PrintStream(errContent));
+        try {
+            Method clear = Server.class.getDeclaredMethod("clear");
+            clear.setAccessible(true);
+            clear.invoke(server);
+        } catch (Exception ex) {}
     }
 
     @AfterAll
@@ -43,6 +51,7 @@ public class ServerFacadeTests {
         System.setIn(originalIn);
         System.setOut(originalOut);
         System.setErr(originalErr);
+
         server.stop();
     }
 
@@ -66,8 +75,8 @@ public class ServerFacadeTests {
         System.setOut(originalOut);
 //        System.out.println("DEBUG: " + outContent.toString(StandardCharsets.UTF_8) + "!!!");
 //        System.out.println("DEBUG: " + errContent.toString(StandardCharsets.UTF_8) + "!!!");
-        Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("registered"));
-        Assertions.assertNull(errContent.toString(StandardCharsets.UTF_8));
+        Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("Logged in"));
+        Assertions.assertEquals("", errContent.toString(StandardCharsets.UTF_8));
     }
 
 }

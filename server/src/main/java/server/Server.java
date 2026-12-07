@@ -3,6 +3,7 @@ package server;
 import chess.ChessGame;
 import com.google.gson.ExclusionStrategy;
 import com.google.gson.FieldAttributes;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import dataaccess.*;
@@ -46,6 +47,12 @@ public class Server {
 
     public void stop() {
         javalin.stop();
+    }
+
+    private void clear() {
+        try {
+            chessService.clear();
+        } catch (DataAccessException ex) {}
     }
 
     private void clear(Context ctx) {
