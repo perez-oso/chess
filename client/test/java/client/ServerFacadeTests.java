@@ -166,11 +166,95 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void CantCreateGameMissingArgs() {
-        simulateInput("register jolkien rolkien tolkien", "create");
+    public void ListGames() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien", "create " + gameNames[0], "create " + gameNames[1], "create " + gameNames[2]);
+        simulateInput("login jolkien rolkien","list");
 
+        for (String gameName : gameNames) {
+            Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains(gameName));
+        }
+    }
+
+    @Test
+    public void JoinGame() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien",
+                "create " + gameNames[0],
+                "join 1 BLACK");
+        Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("successfully"));
+        simulateInput("login jolkien rolkien","list");
+        Assertions.assertFalse(outContent.toString(StandardCharsets.UTF_8).contains("____ (black)"));
+
+    }
+
+    @Test
+    public void CantJoinGameMissingArgs() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien",
+                "create " + gameNames[0],
+                "join 1");
         Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("Usage"));
     }
+
+    @Test
+    public void CantJoinGameColorTaken() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien",
+                "create " + gameNames[0], "list",
+                "join 1 BLACK", "join 1 BLACK");
+        Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("already taken"));
+    }
+
+    @Test
+    public void CantJoinGameDoesntExist() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien",
+                "create " + gameNames[0], "list",
+                "join 2 BLACK");
+        Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("try again"));
+    }
+
+    @Test
+    public void ObserveGame() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien",
+                "create " + gameNames[0], "list",
+                "observe 1");
+        Assertions.assertTrue(outContent.toString(StandardCharsets.UTF_8).contains("(white) vs. ____"));
+    }
+
+    @Test
+    public void CantObserveGameDoesntExist() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien",
+                "create " + gameNames[0], "list",
+                "observe 2");
+        Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("from the following"));
+    }
+
+    @Test
+    public void CantObserveGameMissingArgs() {
+        String[] gameNames = {"game1", "game2", "game3"};
+        simulateInput("register jolkien rolkien tolkien",
+                "create " + gameNames[0], "list",
+                "observe");
+        Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("Usage"));
+    }
+
+    @Test
+    public void UnknownCommand() {
+        simulateInput("check");
+        Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("not recognized"));
+        simulateInput("register jolkien rolkien tolkien","check");
+        Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("not recognized"));
+
+    }
+
+
+
+
+
 
 
 

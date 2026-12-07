@@ -115,12 +115,20 @@ public class ClientMain {
             EscapeSequences.RESET_TEXT_COLOR + " - help with possible commands");
     }
     
-    static void observeGame(String[] args) {
+    static void observeGame(String[] args) throws Exception {
         if (args.length != 2) {
             System.err.println("Usage: observe <ID>\n");
             System.err.flush();
         } else {
-            GameData game = cachedGames.get(Integer.parseInt(args[1]));
+            int i = Integer.parseInt(args[1]);
+            if (i < 0 || i >= cachedGames.size()) {
+                System.err.println("Please choose from the following games: ");
+                listGames();
+                System.err.flush();
+                return;
+            }
+
+            GameData game = cachedGames.get(i);
             System.out.println("\n" + gameDataToString(game) + "\n\n" +
                     game.game().getBoard().toString(true));
             System.out.flush();
@@ -207,6 +215,7 @@ public class ClientMain {
 
             if (responseCode < 300) {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + "\nGame \"" + args[1] + "\" created successfully." + EscapeSequences.RESET_TEXT_COLOR);
+                listGames();
                 System.out.flush();
             } else {
                 String error = switch (responseCode) {
