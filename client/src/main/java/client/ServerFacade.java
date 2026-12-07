@@ -14,12 +14,12 @@ import java.util.*;
 
 public class ServerFacade {
     private static final HttpClient CLIENT = HttpClient.newHttpClient();
-    private String AUTH_TOKEN = "";
-    private static String URL;
+    private String authToken = "";
+    private static String url;
 
     public ServerFacade(int port) {
-        AUTH_TOKEN = "";
-        URL = "http://localhost:" + port + "/";
+        authToken = "";
+        url = "http://localhost:" + port + "/";
     }
 
     public int joinGame(int gameID, String playerColor) throws Exception {
@@ -51,7 +51,7 @@ public class ServerFacade {
         HttpResponse<String> response = prepareRequest("DELETE", "session", null);
 
         if (response.statusCode() < 300) {
-            AUTH_TOKEN = "";
+            authToken = "";
         }
 
         return response.statusCode();
@@ -66,7 +66,7 @@ public class ServerFacade {
         var responseData = new Gson().fromJson(response.body(), Map.class);
 
         if (response.statusCode() < 300) {
-            AUTH_TOKEN = responseData.get("authToken").toString();
+            authToken = responseData.get("authToken").toString();
         }
 
         return response.statusCode();
@@ -82,20 +82,20 @@ public class ServerFacade {
        var responseData = new Gson().fromJson(response.body(), Map.class);
 
        if (response.statusCode() < 300) {
-           AUTH_TOKEN = responseData.get("authToken").toString();
+           authToken = responseData.get("authToken").toString();
        }
 
        return response.statusCode();
     }
 
     public HttpResponse<String> prepareRequest (String method, String urlPath, String body) throws Exception {
-        return sendRequest(URL + urlPath, method, body);
+        return sendRequest(url + urlPath, method, body);
     }
 
     private HttpResponse<String> sendRequest(String url, String method, String body)
             throws InterruptedException, IOException {
         var request = HttpRequest.newBuilder(URI.create(url))
-                .header("authorization", this.AUTH_TOKEN)
+                .header("authorization", this.authToken)
                 .method(method, requestBodyPublisher(body))
                 .build();
         return CLIENT.send(request, HttpResponse.BodyHandlers.ofString());

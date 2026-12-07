@@ -25,7 +25,7 @@ public class ServerFacadeTests {
     private static final PrintStream ORIGINAL_ERR = System.err;
     private static ByteArrayOutputStream outContent;
     private static ByteArrayOutputStream errContent;
-    private static String port = "8080";
+    private static int port = 8080;
 
     void simulateInput(String...input) {
         String simulatedInput = "";
@@ -35,13 +35,13 @@ public class ServerFacadeTests {
             simulatedInput = simulatedInput + entry + System.lineSeparator();
         }
         System.setIn(new ByteArrayInputStream((simulatedInput.getBytes(StandardCharsets.UTF_8))));
-        ClientMain.main(new String[]{port});
+        ClientMain.main(new String[]{String.valueOf(port)});
     }
 
     @BeforeAll
     public static void init() {
         server = new Server();
-        port = String.valueOf(server.run(0));
+        port = server.run(0);
         System.out.println("Started test HTTP server on " + port);
         outContent = new ByteArrayOutputStream();
         errContent = new ByteArrayOutputStream();
@@ -73,7 +73,7 @@ public class ServerFacadeTests {
         System.setIn(new ByteArrayInputStream((simulatedInput.getBytes(StandardCharsets.UTF_8))));
 
         assertTimeoutPreemptively(Duration.ofSeconds(1), ()-> {
-           ClientMain.main(new String[]{port});
+           ClientMain.main(new String[]{String.valueOf(port)});
         });
         Assertions.assertTrue(true);
     }
