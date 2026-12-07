@@ -5,6 +5,7 @@ import model.AuthData;
 import model.GameData;
 import model.UserData;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 
@@ -50,7 +51,7 @@ public class MemoryDataAccess implements DataAccess {
     }
 
     public Collection<GameData> getGamesList() throws DataAccessException  {
-        return null;//new ArrayList<>(activeGames.values());
+        return new ArrayList<>(activeGames.values());
     }
 
     public int createGame(String gameName) throws DataAccessException {
