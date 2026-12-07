@@ -24,7 +24,7 @@ public class ServerFacadeTests {
     private static final PrintStream ORIGINAL_ERR = System.err;
     private static ByteArrayOutputStream outContent;
     private static ByteArrayOutputStream errContent;
-    private static int port = 8080;
+    private static int port;
 
     void simulateInput(String...input) {
         String simulatedInput = "";
