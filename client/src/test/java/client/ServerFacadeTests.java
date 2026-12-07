@@ -3,17 +3,16 @@ package client;
 import org.junit.Assert;
 import org.junit.jupiter.api.*;
 import server.Server;
-import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
-
-import java.lang.reflect.Method;
-import java.time.Duration;
-import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 
 public class ServerFacadeTests {
