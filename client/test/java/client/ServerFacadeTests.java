@@ -79,4 +79,14 @@ public class ServerFacadeTests {
         Assertions.assertEquals("", errContent.toString(StandardCharsets.UTF_8));
     }
 
+    @Test
+    public void RegisterMissingArgs() {
+        prepareInput("register jolkien");
+
+        ClientMain.main(null);
+        System.setOut(originalOut);
+
+        Assertions.assertTrue(errContent.toString(StandardCharsets.UTF_8).contains("Usage"));
+    }
+
 }
