@@ -9,6 +9,7 @@ import com.google.gson.GsonBuilder;
 import dataaccess.*;
 import io.javalin.*;
 import io.javalin.http.Context;
+import model.GameData;
 import org.jetbrains.annotations.NotNull;
 import service.*;
 
@@ -29,16 +30,12 @@ public class Server {
                 .get("/game", this::listGames)
                 .post("/game", this::createGame)
                 .put("/game", this::joinGame)
-//                .get("/game/id", this::getGame);
 
         ;
 
         // Register your endpoints and exception handlers here.
 
     }
-
-//    private void getGame(Context ctx) {
-//    }
 
     public int run(int desiredPort) {
         javalin.start(desiredPort);

@@ -1,11 +1,9 @@
 package client;
 
-import chess.*;
+import chess.ChessGame;
 import model.GameData;
 import ui.EscapeSequences;
-import client.ServerFacade;
 
-import java.net.http.HttpClient;
 import java.util.*;
 
 
@@ -45,6 +43,7 @@ public class ClientMain {
                             continue;
                         case "help":
                             printHelp(isLoggedIn);
+                        case "":
                             continue;
                     }
                 } else {
@@ -72,6 +71,7 @@ public class ClientMain {
                         case "register":
                         case "help":
                             printHelp(isLoggedIn);
+                        case "":
                             continue;
                     }
                 }
@@ -79,7 +79,7 @@ public class ClientMain {
                 System.err.println("Command not recognized. Type 'help' if needed.\n");
                 System.err.flush();
             } catch (Exception ex) {
-                System.err.println("Unable to process your command. Please try again or enter 'help'.\n");// + ex.getMessage());
+                System.err.println("Unable to process your command. Please try again or enter 'help'.\n" + ex.getMessage());
                 System.err.flush();
             }
         }
@@ -128,10 +128,11 @@ public class ClientMain {
                 return;
             }
 
-            GameData game = cachedGames.get(i);
-            System.out.println("\n" + gameDataToString(game) + "\n\n" +
-                    game.game().getBoard().toString(true));
-            System.out.flush();
+            gameUI(i, GamePlayType.OBSERVING, ChessGame.TeamColor.WHITE);
+//            GameData game = cachedGames.get(i);
+//            System.out.println("\n" + gameDataToString(game) + "\n\n" +
+//                    game.game().getBoard().toString(true));
+//            System.out.flush();
         }
     }
 
@@ -154,10 +155,12 @@ public class ClientMain {
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
                         "\nGame joined successfully as " + args[2] +
                         ".\n" + EscapeSequences.RESET_TEXT_COLOR);
-                GameData game = cachedGames.get(Integer.parseInt(args[1]));
-                System.out.println(gameDataToString(game) + "\n\n" +
-                        game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")));
-                System.out.flush();
+                gameUI(Integer.parseInt(args[1]), GamePlayType.PLAYING,
+                        args[2].equalsIgnoreCase("WHITE") ? ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK);
+//                GameData game = cachedGames.get(Integer.parseInt(args[1]));
+//                System.out.println(gameDataToString(game) + "\n\n" +
+//                        game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")));
+//                System.out.flush();
             } else {
                 String error = switch (responseCode) {
                     case 400 -> "Please try again. Make sure to use the game number and either BLACK or WHITE for the team color.";
@@ -171,6 +174,17 @@ public class ClientMain {
                 System.err.println(error);
                 System.err.flush();
             }
+        }
+    }
+
+    static void updateCachedGames() throws Exception {
+        GameListResponse response = facade.listGames();
+
+        if (response.responseCode() < 300) {
+            var games = response.games();
+            cachedGames.clear();
+            cachedGames.add(null);
+            cachedGames.addAll(games);
         }
     }
 
@@ -189,7 +203,7 @@ public class ClientMain {
                 cachedGames.add(game);
 
                 System.out.println(EscapeSequences.SET_TEXT_COLOR_WHITE +
-                        ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " \"" +
+                        ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " " +
                         gameDataToString(game));
             }
 
@@ -311,5 +325,26 @@ public class ClientMain {
         }
 
         return isLoggedIn;
+    }
+
+    static void gameUI(int gameNumber, GamePlayType playingAs, ChessGame.TeamColor teamColor) throws Exception {
+        GameData game = cachedGames.get(gameNumber);
+        int gameID = game.gameID();
+
+        updateCachedGames();
+
+        for (var currentGame : cachedGames) {
+            if (currentGame == null) {
+                continue;
+            } else if (currentGame.gameID() == gameID) {
+                game = currentGame;
+                break;
+            }
+        }
+
+        System.out.println(EscapeSequences.ERASE_SCREEN + "\n" +
+                gameDataToString(game) + "\n\n" +
+                game.game().getBoard().toString(teamColor));
+        System.out.flush();
     }
 }
