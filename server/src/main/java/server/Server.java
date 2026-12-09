@@ -12,6 +12,7 @@ import io.javalin.http.Context;
 import model.GameData;
 import org.jetbrains.annotations.NotNull;
 import service.*;
+import server.websocket.WebSocketHandler;
 
 import java.util.Map;
 
@@ -19,9 +20,12 @@ public class Server {
 
     private final Javalin javalin;
     private final ChessService chessService;
+    private final WebSocketHandler webSocketHandler;
 
     public Server() {
         this.chessService = new ChessService(new MySQLDataAccess());
+        webSocketHandler = new WebSocketHandler();
+
         javalin = Javalin.create(config -> config.staticFiles.add("web"))
                 .post("/user", this::registerUser)
                 .post("/session", this::login)
@@ -31,7 +35,11 @@ public class Server {
                 .post("/game", this::createGame)
                 .put("/game", this::joinGame)
                 .get("/game/{gameID", this::getGame)
-        ;
+                .ws("/ws", ws -> {
+                    ws.onConnect(webSocketHandler);
+                    ws.onMessage(webSocketHandler);
+                    ws.onClose(webSocketHandler);
+                });
 
         // Register your endpoints and exception handlers here.
 

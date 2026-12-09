@@ -18,7 +18,7 @@ public interface DataAccess {
 
     Collection<GameData> getGamesList() throws DataAccessException ;
 
-    GameData getGame(int gameID) throws DataAccessException ;
+    GameData getGame(int gameID) throws DataAccessException;
 
     void setBlackPlayer(int gameID, String username) throws DataAccessException ;
 

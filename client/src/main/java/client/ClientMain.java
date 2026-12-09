@@ -331,17 +331,6 @@ public class ClientMain {
         GameData game = cachedGames.get(gameNumber);
         int gameID = game.gameID();
 
-        updateCachedGames();
-
-        for (var currentGame : cachedGames) {
-            if (currentGame == null) {
-                continue;
-            } else if (currentGame.gameID() == gameID) {
-                game = currentGame;
-                break;
-            }
-        }
-
         System.out.println(EscapeSequences.ERASE_SCREEN + "\n" +
                 gameDataToString(game) + "\n\n" +
                 game.game().getBoard().toString(teamColor));
