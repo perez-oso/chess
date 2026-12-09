@@ -34,7 +34,7 @@ public class Server {
                 .get("/game", this::listGames)
                 .post("/game", this::createGame)
                 .put("/game", this::joinGame)
-                .get("/game/{gameID", this::getGame)
+                .get("/game/{gameID}", this::getGame)
                 .ws("/ws", ws -> {
                     ws.onConnect(webSocketHandler);
                     ws.onMessage(webSocketHandler);
