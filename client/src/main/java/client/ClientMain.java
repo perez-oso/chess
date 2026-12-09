@@ -79,7 +79,7 @@ public class ClientMain {
                 System.err.println("Command not recognized. Type 'help' if needed.\n");
                 System.err.flush();
             } catch (Exception ex) {
-                System.err.println("Unable to process your command. Please try again or enter 'help'.\n" + ex.getMessage());
+                System.err.println("An error ocurred. Please try again or enter 'help'.\n" + ex.getMessage());
                 System.err.flush();
             }
         }

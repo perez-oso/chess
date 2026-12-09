@@ -21,11 +21,24 @@ public class ChessService {
         return UUID.randomUUID().toString();
     }
 
-    public GameData getGame(int gameID) throws BadRequestException, DataAccessException {
+    public GameData getGame(String authToken, GetGameRequest gameRequest) throws BadRequestException, DataAccessException {
         GameData gameData;
+        AuthData authData;
 
         try {
-            gameData = dataAccess.getGame(gameID);
+            authData = this.dataAccess.getAuth(authToken);
+        } catch (Exception ex) {
+            throw new DataAccessException("Error: " + ex.getMessage());
+        }
+
+        if (authData == null) {
+            throw new UnauthorizedException("Error: unauthorized");
+        } else {
+            this.dataAccess.deleteAuth(authToken);
+        }
+
+        try {
+            gameData = dataAccess.getGame(gameRequest.gameID());
         } catch (Exception ex) {
             throw new DataAccessException("Error: " + ex.getMessage());
         }

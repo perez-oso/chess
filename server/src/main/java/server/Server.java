@@ -30,7 +30,7 @@ public class Server {
                 .get("/game", this::listGames)
                 .post("/game", this::createGame)
                 .put("/game", this::joinGame)
-
+                .get("/game/{gameID", this::getGame)
         ;
 
         // Register your endpoints and exception handlers here.
@@ -50,6 +50,26 @@ public class Server {
         try {
             chessService.clear();
         } catch (DataAccessException ex) {}
+    }
+
+    private void getGame(Context ctx) {
+        try {
+            GetGameRequest getGameRequest;
+            String authToken;
+
+            try {
+                getGameRequest = new GetGameRequest(Integer.parseInt(ctx.pathParam("gameID")));
+                authToken = ctx.header("authorization");
+            } catch (Exception ex) {
+                ctx.result(new Gson().toJson(Map.of("message:", "Error: bad request")));
+                ctx.status(400);
+                return;
+            }
+
+            GameData gameData = chessService.getGame(authToken, getGameRequest);
+            ctx.result(new Gson().toJson(gameData)).status(200);
+        } catch (DataAccessException ex) {ctx.result(ex.toJson()).status(500);
+        } catch (UnauthorizedException ex) {ctx.result(ex.toJson()).status(401);}
     }
 
     private void clear(Context ctx) {
