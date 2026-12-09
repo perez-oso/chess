@@ -1,5 +1,7 @@
 package server.websocket;
 
+import chess.ChessMove;
+import chess.ChessPosition;
 import com.google.gson.Gson;
 import dataaccess.*;
 import io.javalin.websocket.*;
@@ -49,7 +51,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
             switch (command.getCommandType()) {
                 case CONNECT -> connect(session, username, game, command);
-//                case MAKE_MOVE -> makeMove(command.getAuthToken(), ctx.session);
+                case MAKE_MOVE -> makeMove(session, username, game, command);
                 case LEAVE -> leave(session, username, command);
 //                case RESIGN
             }
@@ -95,7 +97,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.remove(command.getGameID(), session);
     }
 
-    private void makeMove(String authToken, Session session) {
-
+    private void makeMove(Session session, String username, GameData game, UserGameCommand command) {
+        ChessMove move = ChessMove.stringToChessMove("???");
     }
 }

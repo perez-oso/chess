@@ -32,6 +32,24 @@ public class ChessMove {
         this.promotion = promotionPiece;
     }
 
+    public static ChessMove stringToChessMove(String position) {
+        if (position.length() != 4) {
+            return null;
+        }
+
+        String start = position.substring(0, 2);
+        String end = position.substring(2, 4);
+
+        ChessPosition startPosition = ChessPosition.stringToPosition(start);
+        ChessPosition endPosition = ChessPosition.stringToPosition(end);
+
+        if (startPosition == null || endPosition == null) {
+            return null;
+        }
+
+        return new ChessMove(startPosition, endPosition, null);
+    }
+
     /**
      * @return ChessPosition of starting location
      */

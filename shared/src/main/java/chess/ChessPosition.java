@@ -25,6 +25,17 @@ public class ChessPosition {
 
     int row, column;
 
+    public static ChessPosition stringToPosition(String position) {
+        int row = position.charAt(1) - 30;
+        int col = position.toUpperCase().charAt(0) - 40;
+
+        if (0 < row && row < 9 && 0 < col && col < 9) {
+            return new ChessPosition(row, col);
+        } else {
+            return null;
+        }
+    }
+
     public ChessPosition(int r, int c) {
         this.row = r;
         this.column = c;
