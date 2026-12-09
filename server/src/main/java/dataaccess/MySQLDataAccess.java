@@ -64,14 +64,14 @@ public class MySQLDataAccess implements DataAccess {
                 }
             }
         } catch (Exception ex) {
-            throw new RuntimeException("unable to get auth: " + ex.getMessage());
+            throw new DataAccessException("unable to get auth: " + ex.getMessage());
         }
 
         return null;
     }
 
     private AuthData readAuth(ResultSet rs) {
-        AuthData authData = null;
+        AuthData authData;
 
         try {
             var json = rs.getString("authData");

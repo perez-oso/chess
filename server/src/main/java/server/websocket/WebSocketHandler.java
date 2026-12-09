@@ -1,10 +1,7 @@
 package server.websocket;
 
 import com.google.gson.Gson;
-import dataaccess.DataAccess;
-import dataaccess.DataAccessException;
-import dataaccess.MySQLDataAccess;
-import dataaccess.UnauthorizedException;
+import dataaccess.*;
 import io.javalin.websocket.*;
 import model.AuthData;
 import model.GameData;
@@ -12,6 +9,9 @@ import org.jetbrains.annotations.NotNull;
 import server.Server;
 import websocket.commands.UserGameCommand;
 import org.eclipse.jetty.websocket.api.Session;
+import websocket.messages.ErrorMessage;
+import websocket.messages.GameDataMessage;
+import websocket.messages.Notification;
 import websocket.messages.ServerMessage;
 
 import javax.xml.crypto.Data;
@@ -43,49 +43,54 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             int gameID = command.getGameID();
             GameData game = dataAccess.getGame(gameID);
+
+            if (game == null) {throw new BadRequestException("Error: invalid game ID.");}
             String username = getUsername(command.getAuthToken());
 
             switch (command.getCommandType()) {
-                case CONNECT -> connect(session, username, game);
+                case CONNECT -> connect(session, username, game, command);
 //                case MAKE_MOVE -> makeMove(command.getAuthToken(), ctx.session);
                 case LEAVE -> leave(session, username, command);
 //                case RESIGN
             }
         } catch (UnauthorizedException ex) {
-            sendMessage(session, ERROR, "Error: unauthorized.");
+            sendMessage(session, new ErrorMessage("Error: unauthorized."));
         } catch (DataAccessException ex) {
-            sendMessage(session, ERROR, "Database error.");
+            sendMessage(session, new ErrorMessage("Database error."));
         } catch (IOException ex) {
             ex.printStackTrace();
+        } catch (BadRequestException ex) {
+            sendMessage(session, new ErrorMessage(ex.getMessage()));
         }
     }
 
     String getUsername(String authToken) throws DataAccessException {
-        return dataAccess.getAuth(authToken).username();
+        AuthData authData = dataAccess.getAuth(authToken);
+
+        if (authData == null) {
+            throw new UnauthorizedException("");
+        }
+
+        return authData.username();
     }
 
-    private void sendMessage(Session session, ServerMessage.ServerMessageType messageType, String Msg) throws IOException {
-        ServerMessage serverMessage = new ServerMessage(messageType, Msg);
+    private void sendMessage(Session session, ServerMessage serverMessage) throws IOException {
         String json = new Gson().toJson(serverMessage);
         session.getRemote().sendString(json);
     }
 
-    private void connect(Session session, String username, GameData game) throws IOException {
+    private void connect(Session session, String username, GameData game, UserGameCommand command) throws IOException {
         System.out.printf("%s connected.%n", username);
-        connections.add(game.gameID(), session);
 
-        ServerMessage serverMessage = new ServerMessage(LOAD_GAME, game);
-        String json = new Gson().toJson(serverMessage);
-        session.getRemote().sendString(json);
-
-        serverMessage = new ServerMessage(NOTIFICATION, "");
-        connections.broadcast(session, game.gameID(), serverMessage);
+        connections.add(command.getGameID(), session);
+        sendMessage(session, new GameDataMessage(game));
+        connections.broadcast(session, command.getGameID(), new Notification(""));
     }
 
     private void leave(Session session, String username, UserGameCommand command) throws IOException {
         System.out.printf("%s left.%n", username);
         String msg = String.format("%s left the game.", username);
-        ServerMessage serverMessage = new ServerMessage(NOTIFICATION, msg);
+        ServerMessage serverMessage = new Notification(msg);
         connections.broadcast(session, command.getGameID(), serverMessage);
         connections.remove(command.getGameID(), session);
     }
