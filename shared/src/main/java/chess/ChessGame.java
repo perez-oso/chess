@@ -14,6 +14,7 @@ import java.util.Objects;
 public class ChessGame {
     private ChessBoard board;
     private TeamColor currentTeamColor;
+    private boolean gameOver;
 
     @Override
     public boolean equals(Object o) {
@@ -33,6 +34,7 @@ public class ChessGame {
         this.board = new ChessBoard();
         this.board.resetBoard();
         this.currentTeamColor = TeamColor.WHITE;
+        this.gameOver = false;
     }
 
     /**
@@ -205,6 +207,14 @@ public class ChessGame {
     public ChessBoard getBoard() {
         return this.board;
 //        throw new RuntimeException("Not implemented");
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public void endGame() {
+        this.gameOver = true;
     }
 
     @Override

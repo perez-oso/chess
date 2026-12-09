@@ -98,6 +98,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void makeMove(Session session, String username, GameData game, UserGameCommand command) {
-        ChessMove move = ChessMove.stringToChessMove("???");
+        ChessMove move = ChessMove.stringToChessMove("");
     }
 }
