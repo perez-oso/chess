@@ -17,13 +17,17 @@ public class ServerFacade {
     private String authToken = "";
     private static String url;
 
-    public ServerFacade(int port) {
+    public ServerFacade(String initUrl) {
         authToken = "";
-        url = "http://localhost:" + port + "/";
+        url = initUrl;
+    }
+
+    public String getAuthToken() {
+        return authToken;
     }
 
     public int joinGame(int gameID, String playerColor) throws Exception {
-        HttpResponse<String> response = prepareRequest("PUT", "game",
+        HttpResponse<String> response = prepareRequest("PUT", "/game",
                 String.format("{\"playerColor\":\"%s\"," +
                                 "\"gameID\":\"%s\"}",
                         playerColor, gameID));
@@ -32,7 +36,7 @@ public class ServerFacade {
     }
 
     public GameListResponse listGames() throws Exception {
-        HttpResponse<String> response = prepareRequest("GET", "game", null);
+        HttpResponse<String> response = prepareRequest("GET", "/game", null);
 
         Type responseDataType = new TypeToken<Map<String, Collection<GameData>>>(){}.getType();
         Map<String, Collection<GameData>> responseData = new Gson().fromJson(response.body(), responseDataType);
@@ -41,14 +45,14 @@ public class ServerFacade {
     }
 
     public int createGame(String gameName) throws Exception {
-        HttpResponse<String> response = prepareRequest("POST", "game",
+        HttpResponse<String> response = prepareRequest("POST", "/game",
                 String.format("{\"gameName\":\"%s\"}", gameName));
 
         return response.statusCode();
     }
 
     public int logout() throws Exception {
-        HttpResponse<String> response = prepareRequest("DELETE", "session", null);
+        HttpResponse<String> response = prepareRequest("DELETE", "/session", null);
 
         if (response.statusCode() < 300) {
             authToken = "";
@@ -58,7 +62,7 @@ public class ServerFacade {
     }
 
     public int login(String username, String password) throws Exception {
-        HttpResponse<String> response = prepareRequest("POST", "session",
+        HttpResponse<String> response = prepareRequest("POST", "/session",
             String.format("{\"username\":\"%s\"," +
                     "\"password\":\"%s\"}",
                     username, password));
@@ -73,7 +77,7 @@ public class ServerFacade {
     }
 
     public int register(String username, String password, String email) throws Exception {
-        HttpResponse<String> response = prepareRequest("POST", "user",
+        HttpResponse<String> response = prepareRequest("POST", "/user",
                 String.format("{\"username\":\"%s\"," +
                         "\"password\":\"%s\"," +
                         "\"email\":\"%s\"}",

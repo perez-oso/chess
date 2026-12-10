@@ -95,7 +95,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } else if (playerColor(username, gameData) == ChessGame.TeamColor.BLACK) {
             dataAccess.setBlackPlayer(gameData.gameID(), null);
         }
-        
+
         String msg = String.format("%s left the game.", username);
         ServerMessage serverMessage = new Notification(msg);
         connections.broadcast(session, command.getGameID(), serverMessage);
@@ -152,7 +152,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             Assertions.assertFalse(game.isGameOver());
         } catch (AssertionError ex) {
-            sendMessage(session, new ErrorMessage("Cannot resign from ended game."));
+            sendMessage(session, new ErrorMessage("Cannot resign (game over)."));
             return;
         }
 

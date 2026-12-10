@@ -3,18 +3,27 @@ package client;
 import chess.ChessGame;
 import model.GameData;
 import ui.EscapeSequences;
+import websocket.ClientNotificationHandler;
+import websocket.NotificationHandler;
+import websocket.WebSocketFacade;
 
 import java.util.*;
 
 
 public class ClientMain {
     public static ServerFacade facade;
+    public static WebSocketFacade ws;
     public static List<GameData> cachedGames = new ArrayList<>();
+    public static String url = "http://localhost:";
+    public static int port;
 
     public static void main(String[] args) {
         System.out.println("♕ Welcome to 240 Chess Client. Type 'help' to get started. ♕");
         boolean isLoggedIn = false;
-        facade = new ServerFacade(args.length > 0 ? Integer.parseInt(args[0]) : 8080);
+        port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
+        url = url + port;
+        facade = new ServerFacade(url);
+
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
@@ -152,16 +161,16 @@ public class ClientMain {
             int responseCode = facade.joinGame(cachedGames.get(Integer.parseInt(args[1])).gameID(), args[2].toUpperCase());
 
             if (responseCode < 300) {
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
-                        "\nGame joined successfully as " + args[2] +
-                        ".\n" + EscapeSequences.RESET_TEXT_COLOR);
+//                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
+//                        "\nGame joined successfully as " + args[2] +
+//                        ".\n" + EscapeSequences.RESET_TEXT_COLOR);
                 gameUI(Integer.parseInt(args[1]), GamePlayType.PLAYING,
                         args[2].equalsIgnoreCase("WHITE") ? ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK);
             } else {
                 String error = switch (responseCode) {
                     case 400 -> "Please try again. Make sure to use the game number and either BLACK or WHITE for the team color.";
                     case 401 -> "User is not logged in.";
-                    case 403 -> args[2] + " player is already taken.";
+                    case 403 -> args[2].toLowerCase() + " player is already taken.";
                     case 500 -> "A server error occurred. Please try again.";
                     default -> "An unknown error occurred. Please try again.";
                 };
@@ -326,10 +335,18 @@ public class ClientMain {
     static void gameUI(int gameNumber, GamePlayType playingAs, ChessGame.TeamColor teamColor) throws Exception {
         GameData game = cachedGames.get(gameNumber);
         int gameID = game.gameID();
+        try {
+            ws = new WebSocketFacade(url, new ClientNotificationHandler());
+        } catch (Exception ex) {
+            System.out.println("Could not connect to server." + ex.getMessage());
+            return;
+        }
 
-        System.out.println(EscapeSequences.ERASE_SCREEN + "\n" +
-                gameDataToString(game) + "\n\n" +
-                game.game().getBoard().toString(teamColor));
-        System.out.flush();
+        ws.connectToGame(facade.getAuthToken(), gameID);
+
+//        System.out.println(EscapeSequences.ERASE_SCREEN + "\n" +
+//                gameDataToString(game) + "\n\n" +
+//                game.game().getBoard().toString(teamColor));
+//        System.out.flush();
     }
 }
