@@ -4,13 +4,11 @@ import chess.*;
 import model.GameData;
 import ui.EscapeSequences;
 import websocket.ClientNotificationHandler;
-import websocket.NotificationHandler;
 import websocket.WebSocketFacade;
 
 import java.util.*;
 import java.util.regex.Pattern;
 
-import static chess.ChessPiece.PieceType.*;
 import static client.GamePlayType.PLAYING;
 
 
@@ -350,9 +348,9 @@ public class ClientMain {
             String line = scanner.nextLine();
             System.out.flush();
 
-            Pattern CHESS_MOVE_PROMOTE = Pattern.compile("^([a-zA-Z][1-8]){2}[kqnb]$");
-            Pattern CHESS_MOVE = Pattern.compile("^([a-zA-Z][1-8]){2}$");
-            Pattern CHESS_POSITION = Pattern.compile("^[a-zA-Z][1-8]$");
+            Pattern promotionMove = Pattern.compile("^([a-zA-Z][1-8]){2}[kqnb]$");
+            Pattern chessMove = Pattern.compile("^([a-zA-Z][1-8]){2}$");
+            Pattern chessPosition = Pattern.compile("^[a-zA-Z][1-8]$");
 
             String command = line;
 
@@ -380,17 +378,17 @@ public class ClientMain {
                 case "leave":
                     ws.leaveGame(facade.getAuthToken(), gameID);
                     return;
-                case String s when CHESS_MOVE.matcher(s).matches():
+                case String s when chessMove.matcher(s).matches():
                     ws.makeMove(facade.getAuthToken(), gameID, new ChessMove(command));
                     break;
-                case String s when CHESS_MOVE_PROMOTE.matcher(s).matches():
+                case String s when promotionMove.matcher(s).matches():
                     String[] commands = command.split(" ");
                     ws.makeMove(facade.getAuthToken(), gameID, new ChessMove(commands[0], commands[1]));
                     continue;
                 case "resign":
                     ws.resign(facade.getAuthToken(), gameID);
                     continue;
-                case String s when CHESS_POSITION.matcher(s).matches():
+                case String s when chessPosition.matcher(s).matches():
                     ChessBoard board = gameData.game().getBoard();
                     ChessPosition p = ChessPosition.stringToPosition(command);
                     try {

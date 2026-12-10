@@ -85,7 +85,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
         connections.add(command.getGameID(), session);
         sendMessage(session, new GameDataMessage(gameData, playerColor(username, gameData)));
-        connections.broadcast(session, command.getGameID(), new Notification(String.format("%s joined as %s", username, playerColor(username, gameData))));
+        connections.broadcast(session, command.getGameID(), 
+                new Notification(String.format("%s joined as %s", username, playerColor(username, gameData))));
     }
 
     private void leave(Session session, String username, GameData gameData, UserGameCommand command) throws IOException, DataAccessException {
