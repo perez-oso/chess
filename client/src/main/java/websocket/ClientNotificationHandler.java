@@ -9,7 +9,7 @@ import com.google.gson.reflect.TypeToken;
 import java.lang.reflect.Type;
 
 public class ClientNotificationHandler implements NotificationHandler {
-    public GameData gameData;
+    public GameData gameData = null;
 
     @Override
     public void notify(ServerMessage message) {
@@ -22,17 +22,19 @@ public class ClientNotificationHandler implements NotificationHandler {
 
     private void loadGame(String json) {
         gameData = new Gson().fromJson(json, GameData.class);
-        printGameData(gameData);
+        printGameData();
     }
 
-    public void printGameData(GameData gameData) {
-        System.out.println("\n" + gameData.game().getBoard().toString(true));
+    public void printGameData() {
+        GameData gameData = this.gameData;
         System.out.println("\n" + EscapeSequences.SET_TEXT_COLOR_GREEN +
                 String.format("%s: %s (white) vs. %s (black)",
                         gameData.gameName(),
                         gameData.whiteUsername() == null ? "____" : gameData.whiteUsername(),
                         gameData.blackUsername() == null ? "____" : gameData.blackUsername()) +
                 EscapeSequences.RESET_TEXT_COLOR);
+        System.out.println("\n" + gameData.game().getBoard().toString(true));
+        System.out.flush();
     }
 
     public GameData getGameData() {

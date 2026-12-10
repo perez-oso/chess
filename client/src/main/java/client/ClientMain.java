@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessPosition;
 import model.GameData;
 import ui.EscapeSequences;
 import websocket.ClientNotificationHandler;
@@ -8,6 +9,9 @@ import websocket.NotificationHandler;
 import websocket.WebSocketFacade;
 
 import java.util.*;
+import java.util.regex.Pattern;
+
+import static client.GamePlayType.PLAYING;
 
 
 public class ClientMain {
@@ -161,10 +165,7 @@ public class ClientMain {
             int responseCode = facade.joinGame(cachedGames.get(Integer.parseInt(args[1])).gameID(), args[2].toUpperCase());
 
             if (responseCode < 300) {
-//                System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN +
-//                        "\nGame joined successfully as " + args[2] +
-//                        ".\n" + EscapeSequences.RESET_TEXT_COLOR);
-                gameUI(Integer.parseInt(args[1]), GamePlayType.PLAYING,
+                gameUI(Integer.parseInt(args[1]), PLAYING,
                         args[2].equalsIgnoreCase("WHITE") ? ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK);
             } else {
                 String error = switch (responseCode) {
@@ -335,20 +336,70 @@ public class ClientMain {
     static void gameUI(int gameNumber, GamePlayType playingAs, ChessGame.TeamColor teamColor) throws Exception {
         GameData gameData = cachedGames.get(gameNumber);
         int gameID = gameData.gameID();
-
-        try {
-            ws = new WebSocketFacade(url, new ClientNotificationHandler());
-        } catch (Exception ex) {
-            System.out.println("Could not connect to server." + ex.getMessage());
-            return;
-        }
-
+        ws = new WebSocketFacade(url, new ClientNotificationHandler());
         ws.connectToGame(facade.getAuthToken(), gameID);
 
+        Scanner scanner = new Scanner(System.in);
+        String output = null;
 
-//        System.out.println(EscapeSequences.ERASE_SCREEN + "\n" +
-//                gameDataToString(game) + "\n\n" +
-//                game.game().getBoard().toString(teamColor));
-//        System.out.flush();
+        while (true) {
+            gameData = ws.getGameData();
+            System.out.print(playingAs == PLAYING ?
+                    "[" + teamColor + "] >>> " :
+                    "[OBSERVER] >>> ");
+
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+
+            String line = scanner.nextLine();
+            System.out.flush();
+
+            var clientArgs = line.split(" ");
+            Pattern CHESS_MOVE = Pattern.compile("[A-Za-z][1-8][A-Za-z][1-8]");
+            Pattern CHESS_POSITION = Pattern.compile("[A-Za-z][1-8]]");
+
+            String command = clientArgs[0].toLowerCase();
+
+            switch (command) {
+                case "help":
+                    output =
+                            EscapeSequences.SET_TEXT_COLOR_GREEN + "help" +
+                            EscapeSequences.RESET_TEXT_COLOR + " - list help\n" +
+                            EscapeSequences.SET_TEXT_COLOR_GREEN + "redraw" +
+                            EscapeSequences.RESET_TEXT_COLOR + " - chess board\n" +
+                            EscapeSequences.SET_TEXT_COLOR_GREEN + "leave" +
+                            EscapeSequences.RESET_TEXT_COLOR + " - game (without resigning)\n" +
+                            EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_MOVE>" +
+                            EscapeSequences.RESET_TEXT_COLOR + " - make move (example: e2f7)\n" +
+                            EscapeSequences.SET_TEXT_COLOR_GREEN + "resign" +
+                            EscapeSequences.RESET_TEXT_COLOR + " - from the game" +
+                            EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_POSITION>" +
+                            EscapeSequences.RESET_TEXT_COLOR + " - show legal moves from position (example: h3)";
+                    break;
+                case "redraw":
+                    output = gameData.game().getBoard().toString(teamColor);
+                    break;
+                case "leave":
+//                    ws.leaveGame();
+                    break;
+                case String s when CHESS_MOVE.matcher(s).matches():
+//                    ws.makeMove(new ChessMove(command));
+                    break;
+                case "resign":
+//                    ws.resign();
+                    break;
+                case String s when CHESS_POSITION.matcher(s).matches():
+//                    output = gameData.game().getBoard().toString(new ChessPosition(command));
+                    break;
+                default:
+                    continue;
+            }
+
+            System.out.println("\n" + output);
+        }
+
+
     }
+
 }

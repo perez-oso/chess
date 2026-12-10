@@ -2,6 +2,7 @@ package websocket;
 
 import com.google.gson.Gson;
 import jakarta.websocket.*;
+import model.GameData;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ServerMessage;
 
@@ -13,6 +14,7 @@ import java.net.URISyntaxException;
 public class WebSocketFacade extends Endpoint {
     Session session;
     NotificationHandler notificationHandler;
+    GameData gameData;
 
 
     public WebSocketFacade(String url, NotificationHandler notificationHandler) throws Exception {
@@ -39,6 +41,10 @@ public class WebSocketFacade extends Endpoint {
     @Override
     public void onOpen(Session session, EndpointConfig endpointConfig) {
 
+    }
+
+    public GameData getGameData() {
+        return notificationHandler.getGameData();
     }
 
     public void connectToGame(String authToken, int gameID) throws Exception {
