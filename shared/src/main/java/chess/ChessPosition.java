@@ -29,7 +29,6 @@ public class ChessPosition {
         int row = position.charAt(1) - '0';
         int col = position.toUpperCase().charAt(0) - '@';
 
-        System.out.println("!! " + row + " " + col);
         if (0 < row && row < 9 && 0 < col && col < 9) {
             return new ChessPosition(row, col);
         } else {

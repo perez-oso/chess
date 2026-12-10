@@ -55,4 +55,13 @@ public class WebSocketFacade extends Endpoint {
             throw new Exception("Server error.");
         }
     }
+
+    public void leaveGame(String authToken, int gameID) throws Exception {
+        try {
+            var command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
+            this.session.getBasicRemote().sendText(new Gson().toJson(command));
+        } catch (IOException ex) {
+            throw new Exception("Server error.");
+        }
+    }
 }

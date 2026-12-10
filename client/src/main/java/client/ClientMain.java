@@ -1,6 +1,8 @@
 package client;
 
+import chess.ChessBoard;
 import chess.ChessGame;
+import chess.ChessPiece;
 import chess.ChessPosition;
 import model.GameData;
 import ui.EscapeSequences;
@@ -11,6 +13,7 @@ import websocket.WebSocketFacade;
 import java.util.*;
 import java.util.regex.Pattern;
 
+import static chess.ChessPiece.PieceType.*;
 import static client.GamePlayType.PLAYING;
 
 
@@ -353,43 +356,62 @@ public class ClientMain {
             System.out.flush();
 
             var clientArgs = line.split(" ");
-            Pattern CHESS_MOVE = Pattern.compile("^[a-zA-Z][1-8][a-zA-Z][1-8]$");
+            Pattern CHESS_MOVE_PROMOTE = Pattern.compile("^([a-zA-Z][1-8]){2}[kqnb]$");
+            Pattern CHESS_MOVE = Pattern.compile("^([a-zA-Z][1-8]){2}$");
             Pattern CHESS_POSITION = Pattern.compile("^[a-zA-Z][1-8]$");
 
-            String command = clientArgs[0].toLowerCase();
+            String command = line;
 
             switch (command) {
                 case "help":
                     output =
                             EscapeSequences.SET_TEXT_COLOR_GREEN + "help" +
-                            EscapeSequences.RESET_TEXT_COLOR + " - list help\n" +
-                            EscapeSequences.SET_TEXT_COLOR_GREEN + "redraw" +
-                            EscapeSequences.RESET_TEXT_COLOR + " - chess board\n" +
-                            EscapeSequences.SET_TEXT_COLOR_GREEN + "leave" +
-                            EscapeSequences.RESET_TEXT_COLOR + " - game (without resigning)\n" +
-                            EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_MOVE>" +
-                            EscapeSequences.RESET_TEXT_COLOR + " - make move (example: e2f7)\n" +
-                            EscapeSequences.SET_TEXT_COLOR_GREEN + "resign" +
-                            EscapeSequences.RESET_TEXT_COLOR + " - from the game" +
-                            EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_POSITION>" +
-                            EscapeSequences.RESET_TEXT_COLOR + " - show legal moves from position (example: h3)";
+                                    EscapeSequences.RESET_TEXT_COLOR + " - list help\n" +
+                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "redraw" +
+                                    EscapeSequences.RESET_TEXT_COLOR + " - chess board\n" +
+                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "leave" +
+                                    EscapeSequences.RESET_TEXT_COLOR + " - game (without resigning)\n" +
+                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_MOVE>" +
+                                    EscapeSequences.RESET_TEXT_COLOR + " - make move (example: e2f7)\n" +
+//                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_MOVE> <k|q|n|b>" +
+//                                    EscapeSequences.RESET_TEXT_COLOR + " - make move and promote to (k)ing (q)ueen k(n)ight or (b)ishop\n" +
+                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "resign" +
+                                    EscapeSequences.RESET_TEXT_COLOR + " - from the game\n" +
+                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_POSITION>" +
+                                    EscapeSequences.RESET_TEXT_COLOR + " - show legal moves from position (example: h3)";
                     break;
                 case "redraw":
                     output = gameData.game().getBoard().toString(teamColor);
                     break;
                 case "leave":
-//                    ws.leaveGame();
-                    break;
+                    ws.leaveGame(facade.getAuthToken(), gameID);
+                    return;
                 case String s when CHESS_MOVE.matcher(s).matches():
 //                    ws.makeMove(new ChessMove(command));
                     break;
+//                case String s when CHESS_MOVE_PROMOTE.matcher(s).matches():
+//                    String[] commands = command.split(" ");
+//                    ChessPiece.PieceType p =
+//                            switch(commands[1]) : {
+//                                case "k" -> KING;
+//                                case "q" -> QUEEN;
+//                                case "n" -> KNIGHT;
+//                                case "b" -> BISHOP;
+//                            }
+//                    ws.makeMove(new ChessMove(commands[0], commands[1]);
+//
                 case "resign":
 //                    ws.resign();
                     break;
                 case String s when CHESS_POSITION.matcher(s).matches():
-                    output = gameData.game().getBoard().toString(teamColor, ChessPosition.stringToPosition(command));
+                    ChessBoard board = gameData.game().getBoard();
+                    ChessPosition p = ChessPosition.stringToPosition(command);
+                    output = board.toString(teamColor, p);
                     break;
+                case "":
+                    continue;
                 default:
+                    System.err.println("Command not recognized. Type 'help' if needed.\n");
                     continue;
             }
 
