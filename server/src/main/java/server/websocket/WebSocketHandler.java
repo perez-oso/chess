@@ -116,12 +116,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             gameData.game().makeMove(move);
             dataAccess.updateBoard(gameData);
+            GameDataMessage gameDataMessage = new GameDataMessage(gameData);
+            connections.broadcast(null, gameData.gameID(), gameDataMessage);
+            connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s played %s", username, move.toString())));
         } catch (InvalidMoveException ex) {
-            //
+            sendMessage(session, new ErrorMessage("Invalid move."));
         }
-
-        GameDataMessage gameDataMessage = new GameDataMessage(gameData);
-        connections.broadcast(null, gameData.gameID(), gameDataMessage);
-        connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s played %s", username, move.toString())));
     }
 }
