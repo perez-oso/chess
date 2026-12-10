@@ -145,11 +145,14 @@ public class ClientMain {
         }
     }
 
-    static String gameDataToString(GameData game) {
-        return EscapeSequences.SET_TEXT_COLOR_GREEN + game.gameName() + ": " +
-                (game.whiteUsername() == null ? "____" : game.whiteUsername()) + " (white) vs. " +
-                (game.blackUsername() == null ? "____" : game.blackUsername()) + " (black)" +
-                EscapeSequences.RESET_TEXT_COLOR;
+    static String gameDataToString(GameData gameData) {
+        return EscapeSequences.SET_TEXT_COLOR_GREEN +
+                String.format("%s: %s (white) vs. %s (black) %s",
+                gameData.gameName(),
+                gameData.whiteUsername() == null ? "____" : gameData.whiteUsername(),
+                gameData.blackUsername() == null ? "____" : gameData.blackUsername(),
+                gameData.game().isGameOver() ? "(ended)" : "")
+                + EscapeSequences.RESET_TEXT_COLOR;
     }
 
     static void joinGame(String[] args) throws Exception {
@@ -369,7 +372,7 @@ public class ClientMain {
                                     EscapeSequences.SET_TEXT_COLOR_GREEN + "resign" +
                                     EscapeSequences.RESET_TEXT_COLOR + " - from the game\n" +
                                     EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_POSITION>" +
-                                    EscapeSequences.RESET_TEXT_COLOR + " - show legal moves from position (example: h3)";
+                                    EscapeSequences.RESET_TEXT_COLOR + " - show legal moves from position (example: h3)\n";
                     break;
                 case "redraw":
                     output = gameData.game().getBoard().toString(teamColor);
@@ -392,8 +395,10 @@ public class ClientMain {
                     ChessPosition p = ChessPosition.stringToPosition(command);
                     try {
                         output = board.toString(teamColor, p);
-                    } catch (Exception ex) {}
-                    break;
+                        break;
+                    } catch (Exception ex) {
+                        continue;
+                    }
                 case "":
                     continue;
                 default:

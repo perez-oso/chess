@@ -128,7 +128,7 @@ public class ChessBoard {
             boardString.append("[39m");
             boardString.append(" " + row + "\n");
         }
-        boardString.append("   Ａ  Ｂ  Ｃ  Ｄ  Ｅ  Ｆ  Ｇ  Ｈ  \n");
+        boardString.append("   Ａ  Ｂ  Ｃ  Ｄ  Ｅ  Ｆ  Ｇ  Ｈ  ");
         return boardString.toString();
     }
 

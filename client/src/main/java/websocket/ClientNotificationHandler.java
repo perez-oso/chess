@@ -3,13 +3,10 @@ package websocket;
 import chess.ChessGame;
 import com.google.gson.Gson;
 import model.GameData;
-import org.junit.jupiter.api.TestMethodOrder;
 import ui.EscapeSequences;
 import websocket.messages.ErrorMessage;
 import websocket.messages.GameDataMessage;
 import websocket.messages.ServerMessage;
-import com.google.gson.reflect.TypeToken;
-import java.lang.reflect.Type;
 
 public class ClientNotificationHandler implements NotificationHandler {
     public GameData gameData = null;
@@ -20,7 +17,7 @@ public class ClientNotificationHandler implements NotificationHandler {
             case NOTIFICATION -> System.out.println("\n"
                     + EscapeSequences.SET_TEXT_COLOR_GREEN + message.getMessage()
                     + EscapeSequences.RESET_TEXT_COLOR);
-            case ERROR -> System.err.println("\n" + message.getMessage());
+            case ERROR -> System.err.println("\n" + message.getErrorMessage());
             case LOAD_GAME -> loadGame(message, teamColor);
         }
         System.out.flush();
@@ -28,7 +25,7 @@ public class ClientNotificationHandler implements NotificationHandler {
     }
 
     private void loadGame(ServerMessage message, ChessGame.TeamColor teamColor) {
-        gameData = new Gson().fromJson(message.getMessage(), GameData.class);
+        gameData = new Gson().fromJson(message.getGameJson(), GameData.class);
         printGameData(teamColor);
     }
 

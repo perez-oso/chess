@@ -75,7 +75,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         return authData.username();
     }
 
-    private void sendMessage(Session session, ServerMessage serverMessage) throws IOException {
+    private void sendMessage(Session session, Object serverMessage) throws IOException {
         String json = new Gson().toJson(serverMessage);
         session.getRemote().sendString(json);
     }

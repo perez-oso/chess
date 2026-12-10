@@ -14,6 +14,8 @@ import java.util.Objects;
 public class ServerMessage {
     ServerMessageType serverMessageType;
     String message;
+    String errorMessage;
+    String game;
     ChessGame.TeamColor teamColor;
 
     public ServerMessage() {
@@ -34,6 +36,14 @@ public class ServerMessage {
 
     public ServerMessageType getServerMessageType() {
         return this.serverMessageType;
+    }
+
+    public String getGameJson() {
+        return this.game;
+    }
+
+    public String getErrorMessage() {
+        return this.errorMessage;
     }
 
     public ChessGame.TeamColor getTeamColor() {
