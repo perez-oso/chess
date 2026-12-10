@@ -143,6 +143,13 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ChessGame game = gameData.game();
 
         try {
+            Assertions.assertFalse(game.isGameOver());
+        } catch (AssertionError ex) {
+            sendMessage(session, new ErrorMessage("Cannot resign from ended game."));
+            return;
+        }
+
+        try {
             Assertions.assertNotNull(playerColor(username, gameData));
             game.endGame();
             dataAccess.updateGame(gameData);
