@@ -176,6 +176,10 @@ public class ChessGame {
         return (this.isInCheck(teamColor) && this.validTeamMoves(teamColor).isEmpty());
     }
 
+    public boolean isInCheckmate() {
+        return (this.isInCheckmate(TeamColor.WHITE) || this.isInCheckmate(TeamColor.BLACK));
+    }
+
     /**
      * Determines if the given team is in stalemate, which here is defined as having
      * no valid moves while not in check.
@@ -188,6 +192,9 @@ public class ChessGame {
         return (!this.isInCheck(teamColor)) && (this.validTeamMoves(teamColor).isEmpty());
     }
 
+    public boolean isInStalemate() {
+        return (this.isInStalemate(TeamColor.BLACK) || this.isInStalemate(TeamColor.WHITE));
+    }
 
     /**
      * Sets this game's chessboard to a given board
@@ -210,7 +217,7 @@ public class ChessGame {
     }
 
     public boolean isGameOver() {
-        return gameOver;
+        return (this.gameOver || this.isInStalemate() || this.isInCheckmate());
     }
 
     public void endGame() {

@@ -11,6 +11,7 @@ import kotlin.TuplesKt;
 import model.AuthData;
 import model.GameData;
 import org.jetbrains.annotations.NotNull;
+import org.junit.jupiter.api.Assertions;
 import server.Server;
 import websocket.commands.UserGameCommand;
 import org.eclipse.jetty.websocket.api.Session;
@@ -47,16 +48,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             UserGameCommand command = new Gson().fromJson(ctx.message(), UserGameCommand.class);
             int gameID = command.getGameID();
-            GameData game = dataAccess.getGame(gameID);
+            GameData gameData = dataAccess.getGame(gameID);
 
-            if (game == null) {throw new BadRequestException("Error: invalid game ID.");}
+            if (gameData == null) {throw new BadRequestException("Error: invalid game ID.");}
             String username = getUsername(command.getAuthToken());
 
             switch (command.getCommandType()) {
-                case CONNECT -> connect(session, username, game, command);
-                case MAKE_MOVE -> makeMove(session, username, game, command);
+                case CONNECT -> connect(session, username, gameData, command);
+                case MAKE_MOVE -> makeMove(session, username, gameData, command);
                 case LEAVE -> leave(session, username, command);
-//                case RESIGN
+                case RESIGN -> resign(session, username, gameData);
             }
         } catch (UnauthorizedException ex) {
             sendMessage(session, new ErrorMessage("Error: unauthorized."));
@@ -112,15 +113,42 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     private void makeMove(Session session, String username, GameData gameData, UserGameCommand command) throws DataAccessException, IOException {
         ChessMove move = command.getMove();
+        ChessGame game = gameData.game();
+        int gameID = gameData.gameID();
 
         try {
-            gameData.game().makeMove(move);
+            Assertions.assertFalse(game.isGameOver());
+        } catch (AssertionError ex) {
+            sendMessage(session, new ErrorMessage("Game has ended."));
+            return;
+        }
+
+        try {
+            Assertions.assertSame(playerColor(username, gameData), game.getTeamTurn());
+            game.makeMove(move);
             dataAccess.updateBoard(gameData);
             GameDataMessage gameDataMessage = new GameDataMessage(gameData);
-            connections.broadcast(null, gameData.gameID(), gameDataMessage);
-            connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s played %s", username, move.toString())));
+            connections.broadcast(null, gameID, gameDataMessage);
+            connections.broadcast(session, gameID, new Notification(String.format("%s played %s", username, move.toString())));
         } catch (InvalidMoveException ex) {
             sendMessage(session, new ErrorMessage("Invalid move."));
+        } catch (AssertionError ex) {
+            sendMessage(session, new ErrorMessage("Out of turn."));
         }
+
+        if (game.isInCheckmate()) {
+            game.endGame();
+            connections.broadcast(null, gameID, new Notification(String.format("%s won!", username)));
+        } else if (game.isInStalemate()) {
+            game.endGame();
+            connections.broadcast(null, gameID, new Notification("Stalemate! No valid moves left."));
+        }
+    }
+
+    private void resign(Session session, String username, GameData gameData) throws IOException {
+        ChessGame game = gameData.game();
+        game.endGame();
+        sendMessage(session, new Notification("Resigned successfully."));
+        connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s resigned.", username)));
     }
 }
