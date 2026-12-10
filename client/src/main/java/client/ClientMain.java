@@ -398,8 +398,8 @@ public class ClientMain {
 //                    ws.makeMove(new ChessMove(commands[0], commands[1]);
 //
                 case "resign":
-//                    ws.resign();
-                    break;
+                    ws.resign(facade.getAuthToken(), gameID);
+                    continue;
                 case String s when CHESS_POSITION.matcher(s).matches():
                     ChessBoard board = gameData.game().getBoard();
                     ChessPosition p = ChessPosition.stringToPosition(command);
