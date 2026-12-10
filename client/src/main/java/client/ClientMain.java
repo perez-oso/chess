@@ -92,7 +92,7 @@ public class ClientMain {
                 System.err.println("Command not recognized. Type 'help' if needed.\n");
                 System.err.flush();
             } catch (Exception ex) {
-                System.err.println("An error ocurred. Please try again or enter 'help'.\n" + ex.getMessage());
+                System.err.println("An error ocurred. Please try again or enter 'help'.\n");
                 System.err.flush();
             }
         }
@@ -181,13 +181,21 @@ public class ClientMain {
 
     static void updateCachedGames() throws Exception {
         GameListResponse response = facade.listGames();
+        cachedGames.clear();
+        cachedGames.add(null);
+        int gameNumber = 0;
 
         if (response.responseCode() < 300) {
-            var games = response.games();
-            cachedGames.clear();
-            cachedGames.add(null);
-            cachedGames.addAll(games);
+            for (var game : response.games()) {
+                cachedGames.add(game);
+
+                System.out.println(EscapeSequences.SET_TEXT_COLOR_WHITE +
+                        ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " " +
+                        gameDataToString(game));
+            }
         }
+
+        System.out.print(EscapeSequences.RESET_TEXT_COLOR);
     }
 
     static void listGames() throws Exception {
@@ -196,20 +204,9 @@ public class ClientMain {
         if (response.responseCode() < 300) {
             System.out.println(EscapeSequences.SET_TEXT_COLOR_GREEN + EscapeSequences.SET_TEXT_UNDERLINE +
                     "\nActive Games:" + EscapeSequences.RESET_TEXT_UNDERLINE);
-            var games = response.games();
-            cachedGames.clear();
-            cachedGames.add(null);
-            int gameNumber = 0;
 
-            for (var game : games) {
-                cachedGames.add(game);
+            updateCachedGames();
 
-                System.out.println(EscapeSequences.SET_TEXT_COLOR_WHITE +
-                        ++gameNumber + "." + EscapeSequences.SET_TEXT_COLOR_GREEN + " " +
-                        gameDataToString(game));
-            }
-
-            System.out.print(EscapeSequences.RESET_TEXT_COLOR);
             System.out.flush();
         } else {
             String error = switch (response.responseCode()) {
@@ -332,18 +329,16 @@ public class ClientMain {
     static void gameUI(int gameNumber, GamePlayType playingAs, ChessGame.TeamColor teamColor) throws Exception {
         GameData gameData = cachedGames.get(gameNumber);
         int gameID = gameData.gameID();
-        ws = new WebSocketFacade(url, new ClientNotificationHandler());
+        ws = new WebSocketFacade(url, new ClientNotificationHandler(), teamColor);
         ws.connectToGame(facade.getAuthToken(), gameID);
 
         Scanner scanner = new Scanner(System.in);
-        String output = null;
+        String output = "";
 
         while (true) {
             gameData = ws.getGameData();
-            System.out.println();
-            System.out.print(playingAs == PLAYING ?
-                    "[" + teamColor + "] >>> " :
-                    "[OBSERVER] >>> ");
+            System.out.println(EscapeSequences.ERASE_SCREEN);
+            System.out.print("♕ >>> ");
 
             if (!scanner.hasNextLine()) {
                 break;
@@ -352,7 +347,6 @@ public class ClientMain {
             String line = scanner.nextLine();
             System.out.flush();
 
-            var clientArgs = line.split(" ");
             Pattern CHESS_MOVE_PROMOTE = Pattern.compile("^([a-zA-Z][1-8]){2}[kqnb]$");
             Pattern CHESS_MOVE = Pattern.compile("^([a-zA-Z][1-8]){2}$");
             Pattern CHESS_POSITION = Pattern.compile("^[a-zA-Z][1-8]$");
@@ -370,8 +364,8 @@ public class ClientMain {
                                     EscapeSequences.RESET_TEXT_COLOR + " - game (without resigning)\n" +
                                     EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_MOVE>" +
                                     EscapeSequences.RESET_TEXT_COLOR + " - make move (example: e2f7)\n" +
-//                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_MOVE> <k|q|n|b>" +
-//                                    EscapeSequences.RESET_TEXT_COLOR + " - make move and promote to (k)ing (q)ueen k(n)ight or (b)ishop\n" +
+                                    EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_MOVE> <k|q|n|b>" +
+                                    EscapeSequences.RESET_TEXT_COLOR + " - make move and promote to (k)ing (q)ueen k(n)ight or (b)ishop\n" +
                                     EscapeSequences.SET_TEXT_COLOR_GREEN + "resign" +
                                     EscapeSequences.RESET_TEXT_COLOR + " - from the game\n" +
                                     EscapeSequences.SET_TEXT_COLOR_GREEN + "<CHESS_POSITION>" +
@@ -386,24 +380,19 @@ public class ClientMain {
                 case String s when CHESS_MOVE.matcher(s).matches():
                     ws.makeMove(facade.getAuthToken(), gameID, new ChessMove(command));
                     break;
-//                case String s when CHESS_MOVE_PROMOTE.matcher(s).matches():
-//                    String[] commands = command.split(" ");
-//                    ChessPiece.PieceType p =
-//                            switch(commands[1]) : {
-//                                case "k" -> KING;
-//                                case "q" -> QUEEN;
-//                                case "n" -> KNIGHT;
-//                                case "b" -> BISHOP;
-//                            }
-//                    ws.makeMove(new ChessMove(commands[0], commands[1]);
-//
+                case String s when CHESS_MOVE_PROMOTE.matcher(s).matches():
+                    String[] commands = command.split(" ");
+                    ws.makeMove(facade.getAuthToken(), gameID, new ChessMove(commands[0], commands[1]));
+                    continue;
                 case "resign":
                     ws.resign(facade.getAuthToken(), gameID);
                     continue;
                 case String s when CHESS_POSITION.matcher(s).matches():
                     ChessBoard board = gameData.game().getBoard();
                     ChessPosition p = ChessPosition.stringToPosition(command);
-                    output = board.toString(teamColor, p);
+                    try {
+                        output = board.toString(teamColor, p);
+                    } catch (Exception ex) {}
                     break;
                 case "":
                     continue;

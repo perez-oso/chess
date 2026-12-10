@@ -39,6 +39,19 @@ public class ChessMove {
         this.promotion = null;
     }
 
+    public ChessMove(String string, String promotion) {
+        ChessMove move = stringToChessMove(string);
+        this.start = move.getStartPosition();
+        this.end = move.getEndPosition();
+        this.promotion = switch(promotion) {
+            case "q" -> ChessPiece.PieceType.QUEEN;
+            case "k" -> ChessPiece.PieceType.KING;
+            case "n" -> ChessPiece.PieceType.KNIGHT;
+            case "b" -> ChessPiece.PieceType.BISHOP;
+            default -> throw new IllegalStateException("Unexpected value: " + promotion);
+        };
+    }
+
     public static ChessMove stringToChessMove(String position) {
         if (position.length() != 4) {
             return null;

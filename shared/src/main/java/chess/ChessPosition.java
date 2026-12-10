@@ -41,10 +41,10 @@ public class ChessPosition {
         this.column = c;
     }
 
-    public ChessPosition(String coordinates) {
-        String[] parts = coordinates.replace("{", "").replace("}", "").split(",");
-        this.row = Integer.parseInt(parts[0].trim());
-        this.column = Integer.parseInt(parts[1].trim());
+    public ChessPosition(String string) {
+        ChessPosition p = stringToPosition(string);
+        this.row = p.getRow();
+        this.column = p.getColumn();
     }
 
     /**
@@ -67,6 +67,6 @@ public class ChessPosition {
 
     @Override
     public String toString() {
-        return "{" + this.getRow() + ", " +  this.getColumn() + "}";
+        return String.format("%s%d", (char)('@' + this.getColumn()), this.getRow());
     }
 }

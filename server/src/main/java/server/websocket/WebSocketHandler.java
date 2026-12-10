@@ -84,20 +84,22 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         System.out.printf("user '%s' joined game '%s' as %s player.%n", username, gameData.gameName(), playerColor(username, gameData));
 
         connections.add(command.getGameID(), session);
-        sendMessage(session, new GameDataMessage(gameData));
-        connections.broadcast(session, command.getGameID(), new Notification(String.format("%s joined as %s.", username, playerColor(username, gameData))));
+        sendMessage(session, new GameDataMessage(gameData, playerColor(username, gameData)));
+        connections.broadcast(session, command.getGameID(), new Notification(String.format("%s joined as %s", username, playerColor(username, gameData))));
     }
 
     private void leave(Session session, String username, GameData gameData, UserGameCommand command) throws IOException, DataAccessException {
         System.out.printf("user '%s' left game '%s'.%n", username, gameData.gameName());
 
-        if (playerColor(username, gameData) == ChessGame.TeamColor.WHITE) {
-            dataAccess.setWhitePlayer(gameData.gameID(), null);
-        } else if (playerColor(username, gameData) == ChessGame.TeamColor.BLACK) {
-            dataAccess.setBlackPlayer(gameData.gameID(), null);
+        if (!gameData.game().isGameOver()) {
+            if (playerColor(username, gameData) == ChessGame.TeamColor.WHITE) {
+                dataAccess.setWhitePlayer(gameData.gameID(), null);
+            } else if (playerColor(username, gameData) == ChessGame.TeamColor.BLACK) {
+                dataAccess.setBlackPlayer(gameData.gameID(), null);
+            }
         }
 
-        String msg = String.format("%s left the game.", username);
+        String msg = String.format("%s left the game", username);
         ServerMessage serverMessage = new Notification(msg);
         connections.broadcast(session, command.getGameID(), serverMessage);
         connections.remove(command.getGameID(), session);
@@ -117,34 +119,36 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ChessMove move = command.getMove();
         ChessGame game = gameData.game();
         int gameID = gameData.gameID();
-        System.out.printf("user '%s' made move %s in game '%s'.%n", username, move.toString(), gameData.gameName());
+        System.out.printf("user '%s' made move %s in game '%s'%n", username, move.toString(), gameData.gameName());
 
         try {
             Assertions.assertFalse(game.isGameOver());
         } catch (AssertionError ex) {
-            sendMessage(session, new ErrorMessage("Game has ended."));
+            sendMessage(session, new ErrorMessage("game has ended"));
             return;
         }
 
         try {
-            Assertions.assertSame(playerColor(username, gameData), game.getTeamTurn());
+            ChessGame.TeamColor teamColor = playerColor(username, gameData);
+            Assertions.assertSame(teamColor, game.getTeamTurn());
             game.makeMove(move);
             dataAccess.updateGame(gameData);
-            GameDataMessage gameDataMessage = new GameDataMessage(gameData);
+            GameDataMessage gameDataMessage = new GameDataMessage(gameData, teamColor);
             connections.broadcast(null, gameID, gameDataMessage);
-            connections.broadcast(session, gameID, new Notification(String.format("%s played %s", username, move.toString())));
+            connections.broadcast(session, gameID, new Notification(String.format("%s played %s", username, move)));
         } catch (InvalidMoveException ex) {
-            sendMessage(session, new ErrorMessage("Invalid move."));
+            sendMessage(session, new ErrorMessage("invalid move"));
         } catch (AssertionError ex) {
-            sendMessage(session, new ErrorMessage("Out of turn."));
+            sendMessage(session, new ErrorMessage(String.format("it is %s's turn", game.getTeamTurn())));
         }
 
         if (game.isInCheckmate()) {
             game.endGame();
-            connections.broadcast(null, gameID, new Notification(String.format("%s won!", username)));
+            sendMessage(session, new Notification("you won!"));
+            connections.broadcast(session, gameID, new Notification(String.format("%s won!", username)));
         } else if (game.isInStalemate()) {
             game.endGame();
-            connections.broadcast(null, gameID, new Notification("Stalemate! No valid moves left."));
+            connections.broadcast(null, gameID, new Notification("stalemate! no valid moves left"));
         }
     }
 
@@ -154,7 +158,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             Assertions.assertFalse(game.isGameOver());
         } catch (AssertionError ex) {
-            sendMessage(session, new ErrorMessage("Cannot resign (game over)."));
+            sendMessage(session, new ErrorMessage("game has already ended"));
             return;
         }
 
@@ -162,11 +166,11 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             Assertions.assertNotNull(playerColor(username, gameData));
             game.endGame();
             dataAccess.updateGame(gameData);
-            sendMessage(session, new Notification("Resigned successfully."));
+            sendMessage(session, new Notification("you resigned"));
             System.out.printf("user '%s' resigned from game '%s'.%n", username, gameData.gameName());
-            connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s resigned.", username)));
+            connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s resigned", username)));
         } catch (AssertionError ex) {
-            sendMessage(session, new ErrorMessage("Observers cannot resign game."));
+            sendMessage(session, new ErrorMessage("observers cannot resign"));
         }
     }
 }
