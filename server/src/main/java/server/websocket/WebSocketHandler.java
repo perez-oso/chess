@@ -50,7 +50,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             switch (command.getCommandType()) {
                 case CONNECT -> connect(session, username, gameData, command);
                 case MAKE_MOVE -> makeMove(session, username, gameData, command);
-                case LEAVE -> leave(session, username, command);
+                case LEAVE -> leave(session, username, gameData, command);
                 case RESIGN -> resign(session, username, gameData);
             }
         } catch (UnauthorizedException ex) {
@@ -79,16 +79,23 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         session.getRemote().sendString(json);
     }
 
-    private void connect(Session session, String username, GameData game, UserGameCommand command) throws IOException {
+    private void connect(Session session, String username, GameData gameData, UserGameCommand command) throws IOException {
         System.out.printf("%s connected.%n", username);
 
         connections.add(command.getGameID(), session);
-        sendMessage(session, new GameDataMessage(game));
-        connections.broadcast(session, command.getGameID(), new Notification(""));
+        sendMessage(session, new GameDataMessage(gameData));
+        connections.broadcast(session, command.getGameID(), new Notification(String.format("%s joined as %s.", username, playerColor(username, gameData))));
     }
 
-    private void leave(Session session, String username, UserGameCommand command) throws IOException {
+    private void leave(Session session, String username, GameData gameData, UserGameCommand command) throws IOException, DataAccessException {
         System.out.printf("%s left.%n", username);
+
+        if (playerColor(username, gameData) == ChessGame.TeamColor.WHITE) {
+            dataAccess.setWhitePlayer(gameData.gameID(), null);
+        } else if (playerColor(username, gameData) == ChessGame.TeamColor.BLACK) {
+            dataAccess.setBlackPlayer(gameData.gameID(), null);
+        }
+        
         String msg = String.format("%s left the game.", username);
         ServerMessage serverMessage = new Notification(msg);
         connections.broadcast(session, command.getGameID(), serverMessage);

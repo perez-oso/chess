@@ -213,17 +213,25 @@ public class ChessService {
         UserData userData = dataAccess.getUser(authData.username());
 
         try {
-            if (joinGameRequest.playerColor() == ChessGame.TeamColor.BLACK && gameData.blackUsername() == null) {
-                dataAccess.setBlackPlayer(joinGameRequest.gameID(), userData.username());
-                return;
-            } else if (joinGameRequest.playerColor() == ChessGame.TeamColor.WHITE && gameData.whiteUsername() == null) {
-                dataAccess.setWhitePlayer(joinGameRequest.gameID(), userData.username());
-                return;
+            if (joinGameRequest.playerColor() == ChessGame.TeamColor.BLACK) {
+                if (gameData.blackUsername() == null) {
+                    dataAccess.setBlackPlayer(joinGameRequest.gameID(), userData.username());
+                    return;
+                } else if (gameData.blackUsername().equals(userData.username())) {
+                    return;
+                }
+            } else {
+               if (gameData.whiteUsername() == null) {
+                   dataAccess.setWhitePlayer(joinGameRequest.gameID(), userData.username());
+                   return;
+               } else if (gameData.whiteUsername().equals(userData.username())) {
+                   return;
+                }
             }
         } catch (Exception ex) {
             throw new DataAccessException("Error: " + ex.getMessage());
         }
 
-        throw new AlreadyTakenException("Error: " + joinGameRequest.playerColor().toString() + " player already taken");
+        throw new AlreadyTakenException("Error: " + joinGameRequest.playerColor() + " player already taken");
     }
 }

@@ -157,10 +157,6 @@ public class ClientMain {
                         ".\n" + EscapeSequences.RESET_TEXT_COLOR);
                 gameUI(Integer.parseInt(args[1]), GamePlayType.PLAYING,
                         args[2].equalsIgnoreCase("WHITE") ? ChessGame.TeamColor.WHITE : ChessGame.TeamColor.BLACK);
-//                GameData game = cachedGames.get(Integer.parseInt(args[1]));
-//                System.out.println(gameDataToString(game) + "\n\n" +
-//                        game.game().getBoard().toString(args[2].equalsIgnoreCase("WHITE")));
-//                System.out.flush();
             } else {
                 String error = switch (responseCode) {
                     case 400 -> "Please try again. Make sure to use the game number and either BLACK or WHITE for the team color.";
