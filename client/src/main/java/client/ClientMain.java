@@ -1,9 +1,6 @@
 package client;
 
-import chess.ChessBoard;
-import chess.ChessGame;
-import chess.ChessPiece;
-import chess.ChessPosition;
+import chess.*;
 import model.GameData;
 import ui.EscapeSequences;
 import websocket.ClientNotificationHandler;
@@ -387,7 +384,7 @@ public class ClientMain {
                     ws.leaveGame(facade.getAuthToken(), gameID);
                     return;
                 case String s when CHESS_MOVE.matcher(s).matches():
-//                    ws.makeMove(new ChessMove(command));
+                    ws.makeMove(facade.getAuthToken(), gameID, new ChessMove(command));
                     break;
 //                case String s when CHESS_MOVE_PROMOTE.matcher(s).matches():
 //                    String[] commands = command.split(" ");

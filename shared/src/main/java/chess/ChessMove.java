@@ -32,6 +32,13 @@ public class ChessMove {
         this.promotion = promotionPiece;
     }
 
+    public ChessMove(String string) {
+        ChessMove move = stringToChessMove(string);
+        this.start = move.getStartPosition();
+        this.end = move.getEndPosition();
+        this.promotion = null;
+    }
+
     public static ChessMove stringToChessMove(String position) {
         if (position.length() != 4) {
             return null;
