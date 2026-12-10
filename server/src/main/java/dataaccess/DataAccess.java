@@ -24,7 +24,7 @@ public interface DataAccess {
 
     void setWhitePlayer(int gameID, String username) throws DataAccessException ;
 
-    void updateBoard(GameData gameData) throws DataAccessException ;
+    void updateGame(GameData gameData) throws DataAccessException ;
 
     int createGame(String gameName) throws DataAccessException ;
 }

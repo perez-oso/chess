@@ -31,7 +31,7 @@ public class MemoryDataAccess implements DataAccess {
         return null;
     }
 
-    public void updateBoard(GameData gameData) throws DataAccessException {
+    public void updateGame(GameData gameData) throws DataAccessException {
         activeGames.put(gameData.gameID(), gameData);
     }
 

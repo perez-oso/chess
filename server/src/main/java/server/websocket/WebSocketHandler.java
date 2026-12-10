@@ -2,17 +2,14 @@ package server.websocket;
 
 import chess.ChessGame;
 import chess.ChessMove;
-import chess.ChessPosition;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.*;
 import io.javalin.websocket.*;
-import kotlin.TuplesKt;
 import model.AuthData;
 import model.GameData;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Assertions;
-import server.Server;
 import websocket.commands.UserGameCommand;
 import org.eclipse.jetty.websocket.api.Session;
 import websocket.messages.ErrorMessage;
@@ -20,10 +17,7 @@ import websocket.messages.GameDataMessage;
 import websocket.messages.Notification;
 import websocket.messages.ServerMessage;
 
-import javax.xml.crypto.Data;
 import java.io.IOException;
-
-import static websocket.messages.ServerMessage.ServerMessageType.*;
 
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
@@ -126,7 +120,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             Assertions.assertSame(playerColor(username, gameData), game.getTeamTurn());
             game.makeMove(move);
-            dataAccess.updateBoard(gameData);
+            dataAccess.updateGame(gameData);
             GameDataMessage gameDataMessage = new GameDataMessage(gameData);
             connections.broadcast(null, gameID, gameDataMessage);
             connections.broadcast(session, gameID, new Notification(String.format("%s played %s", username, move.toString())));
@@ -145,10 +139,17 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    private void resign(Session session, String username, GameData gameData) throws IOException {
+    private void resign(Session session, String username, GameData gameData) throws IOException, DataAccessException {
         ChessGame game = gameData.game();
-        game.endGame();
-        sendMessage(session, new Notification("Resigned successfully."));
-        connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s resigned.", username)));
+
+        try {
+            Assertions.assertNotNull(playerColor(username, gameData));
+            game.endGame();
+            dataAccess.updateGame(gameData);
+            sendMessage(session, new Notification("Resigned successfully."));
+            connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s resigned.", username)));
+        } catch (AssertionError ex) {
+            sendMessage(session, new ErrorMessage("Observers cannot resign game."));
+        }
     }
 }
