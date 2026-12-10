@@ -333,8 +333,9 @@ public class ClientMain {
     }
 
     static void gameUI(int gameNumber, GamePlayType playingAs, ChessGame.TeamColor teamColor) throws Exception {
-        GameData game = cachedGames.get(gameNumber);
-        int gameID = game.gameID();
+        GameData gameData = cachedGames.get(gameNumber);
+        int gameID = gameData.gameID();
+
         try {
             ws = new WebSocketFacade(url, new ClientNotificationHandler());
         } catch (Exception ex) {
@@ -343,6 +344,7 @@ public class ClientMain {
         }
 
         ws.connectToGame(facade.getAuthToken(), gameID);
+
 
 //        System.out.println(EscapeSequences.ERASE_SCREEN + "\n" +
 //                gameDataToString(game) + "\n\n" +

@@ -1,13 +1,12 @@
 package websocket.messages;
 
+import com.google.gson.Gson;
 import model.GameData;
 
 public class GameDataMessage extends ServerMessage {
-    GameData game;
-
-    public GameDataMessage(GameData game) {
+    public GameDataMessage(GameData gameData) {
         this.serverMessageType = ServerMessageType.LOAD_GAME;
-        this.game = game;
+        this.message = new Gson().toJson(gameData);
     }
 }
 

@@ -28,6 +28,8 @@ public class ServerMessage {
         this.message = message;
     }
 
+    public String getMessage() {return this.message;}
+
     public ServerMessageType getServerMessageType() {
         return this.serverMessageType;
     }

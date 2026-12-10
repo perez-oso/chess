@@ -6,6 +6,7 @@ import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.*;
 import io.javalin.websocket.*;
+import kotlin.TuplesKt;
 import model.AuthData;
 import model.GameData;
 import org.jetbrains.annotations.NotNull;
@@ -26,12 +27,12 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
 
     @Override
     public void handleClose(@NotNull WsCloseContext wsCloseContext) throws Exception {
-        System.out.println("Websocket closed");
+        System.out.println("websocket closed.");
     }
 
     @Override
     public void handleConnect(@NotNull WsConnectContext ctx) throws Exception {
-        System.out.println("Websocket connected");
+        System.out.println("websocket connected.");
         ctx.enableAutomaticPings();
     }
 
@@ -80,7 +81,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void connect(Session session, String username, GameData gameData, UserGameCommand command) throws IOException {
-        System.out.printf("%s connected.%n", username);
+        System.out.printf("user '%s' joined game '%s' as %s player.%n", username, gameData.gameName(), playerColor(username, gameData));
 
         connections.add(command.getGameID(), session);
         sendMessage(session, new GameDataMessage(gameData));
@@ -88,7 +89,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     private void leave(Session session, String username, GameData gameData, UserGameCommand command) throws IOException, DataAccessException {
-        System.out.printf("%s left.%n", username);
+        System.out.printf("user '%s' left game '%s'.%n", username, gameData.gameName());
 
         if (playerColor(username, gameData) == ChessGame.TeamColor.WHITE) {
             dataAccess.setWhitePlayer(gameData.gameID(), null);
@@ -116,6 +117,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         ChessMove move = command.getMove();
         ChessGame game = gameData.game();
         int gameID = gameData.gameID();
+        System.out.printf("user '%s' made move %s in game '%s'.%n", username, move.toString(), gameData.gameName());
 
         try {
             Assertions.assertFalse(game.isGameOver());
@@ -161,6 +163,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             game.endGame();
             dataAccess.updateGame(gameData);
             sendMessage(session, new Notification("Resigned successfully."));
+            System.out.printf("user '%s' resigned from game '%s'.%n", username, gameData.gameName());
             connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s resigned.", username)));
         } catch (AssertionError ex) {
             sendMessage(session, new ErrorMessage("Observers cannot resign game."));

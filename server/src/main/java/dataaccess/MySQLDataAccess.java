@@ -1,5 +1,6 @@
 package dataaccess;
 
+import chess.ChessBoard;
 import chess.ChessGame;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -164,7 +165,6 @@ public class MySQLDataAccess implements DataAccess {
 
         try {
             var json = rs.getString("gameData");
-//            System.out.println("DEBUG: " + json);
             Gson gson = new GsonBuilder()
                     .enableComplexMapKeySerialization()
                     .create();
@@ -209,10 +209,7 @@ public class MySQLDataAccess implements DataAccess {
                         } else if (param instanceof AuthData p) {
                             ps.setString(i + 1, new Gson().toJson(p));
                         } else if (param instanceof GameData p) {
-                            Gson gson = new GsonBuilder()
-                                    .enableComplexMapKeySerialization()
-                                    .create();
-                            ps.setString(i + 1, gson.toJson(p));
+                            ps.setString(i + 1, new Gson().toJson(p));
                         }
                         else if (param == null) {
                             ps.setNull(i + 1, NULL);
