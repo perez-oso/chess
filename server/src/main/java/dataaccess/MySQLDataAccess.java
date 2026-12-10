@@ -190,6 +190,11 @@ public class MySQLDataAccess implements DataAccess {
         executeUpdate(statement, newGameData, gameID);
     }
 
+    public void updateBoard(GameData gameData) throws DataAccessException {
+        String statement = "UPDATE games SET gameData = ? WHERE gameID = ?";
+        executeUpdate(statement, gameData, gameData.gameID());
+    }
+
     private int executeUpdate(String statement, Object... params) throws DataAccessException {
             try (Connection conn = DatabaseManager.getConnection()) {
                 try (PreparedStatement ps = conn.prepareStatement(statement, RETURN_GENERATED_KEYS)) {

@@ -1,10 +1,13 @@
 package server.websocket;
 
+import chess.ChessGame;
 import chess.ChessMove;
 import chess.ChessPosition;
+import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.*;
 import io.javalin.websocket.*;
+import kotlin.TuplesKt;
 import model.AuthData;
 import model.GameData;
 import org.jetbrains.annotations.NotNull;
@@ -97,7 +100,28 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         connections.remove(command.getGameID(), session);
     }
 
-    private void makeMove(Session session, String username, GameData game, UserGameCommand command) {
-        ChessMove move = ChessMove.stringToChessMove("");
+    static private ChessGame.TeamColor playerColor(String username, GameData gameData) {
+        if (username.equals(gameData.blackUsername())) {
+            return ChessGame.TeamColor.BLACK;
+        } else if (username.equals(gameData.whiteUsername())) {
+            return ChessGame.TeamColor.WHITE;
+        }
+
+        return null;
+    }
+
+    private void makeMove(Session session, String username, GameData gameData, UserGameCommand command) throws DataAccessException, IOException {
+        ChessMove move = command.getMove();
+
+        try {
+            gameData.game().makeMove(move);
+            dataAccess.updateBoard(gameData);
+        } catch (InvalidMoveException ex) {
+            //
+        }
+
+        GameDataMessage gameDataMessage = new GameDataMessage(gameData);
+        connections.broadcast(null, gameData.gameID(), gameDataMessage);
+        connections.broadcast(session, gameData.gameID(), new Notification(String.format("%s played %s", username, move.toString())));
     }
 }
