@@ -142,10 +142,6 @@ public class ClientMain {
             }
 
             gameUI(i, GamePlayType.OBSERVING, ChessGame.TeamColor.WHITE);
-//            GameData game = cachedGames.get(i);
-//            System.out.println("\n" + gameDataToString(game) + "\n\n" +
-//                    game.game().getBoard().toString(true));
-//            System.out.flush();
         }
     }
 
@@ -344,6 +340,7 @@ public class ClientMain {
 
         while (true) {
             gameData = ws.getGameData();
+            System.out.println();
             System.out.print(playingAs == PLAYING ?
                     "[" + teamColor + "] >>> " :
                     "[OBSERVER] >>> ");
@@ -356,8 +353,8 @@ public class ClientMain {
             System.out.flush();
 
             var clientArgs = line.split(" ");
-            Pattern CHESS_MOVE = Pattern.compile("[A-Za-z][1-8][A-Za-z][1-8]");
-            Pattern CHESS_POSITION = Pattern.compile("[A-Za-z][1-8]]");
+            Pattern CHESS_MOVE = Pattern.compile("^[a-zA-Z][1-8][a-zA-Z][1-8]$");
+            Pattern CHESS_POSITION = Pattern.compile("^[a-zA-Z][1-8]$");
 
             String command = clientArgs[0].toLowerCase();
 
@@ -390,7 +387,7 @@ public class ClientMain {
 //                    ws.resign();
                     break;
                 case String s when CHESS_POSITION.matcher(s).matches():
-//                    output = gameData.game().getBoard().toString(new ChessPosition(command));
+                    output = gameData.game().getBoard().toString(teamColor, ChessPosition.stringToPosition(command));
                     break;
                 default:
                     continue;

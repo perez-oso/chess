@@ -37,8 +37,26 @@ public class ChessBoard {
         return this.toString(teamColor == WHITE);
     }
 
+    public String toString(ChessGame.TeamColor teamColor, ChessPosition testPosition) {
+        return this.toString(teamColor == WHITE, testPosition);
+    }
+
     public String toString(boolean asWhitePlayer) {
+        return toString(asWhitePlayer, null);
+    }
+
+    public String toString(boolean asWhitePlayer, ChessPosition testPosition) {
         StringBuilder boardString = new StringBuilder();
+
+        Collection<ChessPosition> validPositions = new ArrayList<>();
+
+        if (testPosition != null) {
+            ChessPiece testPiece = this.activePieces.get(testPosition.toString());
+            Collection<ChessMove> validMoves = testPiece.pieceMoves(this, testPosition);
+            for (var move : validMoves) {
+                validPositions.add(move.end);
+            }
+        }
 
         int[] rowBounds = asWhitePlayer ? new int[]{8, 0} : new int[]{1, 9};
         int[] columnBounds = asWhitePlayer ? new int[]{1, 9} : new int[]{8, 0};
@@ -57,7 +75,17 @@ public class ChessBoard {
                     isDarkSquare = !isDarkSquare;
                 }
 
-                boardString.append("[48;5;" + (isDarkSquare ? "242m" : "22m"));
+                String squareColor = isDarkSquare ? "22m" : "242m";
+
+                if (testPosition != null) {
+                    if (currentPosition.equals(testPosition)) {
+                        squareColor = "160m";
+                    } else if (validPositions.contains(currentPosition)) {
+                        squareColor = isDarkSquare ? "46m" : "15m";
+                    }
+                }
+
+                boardString.append("[48;5;" + squareColor);
 
                 if (!this.activePieces.containsKey(currentPosition.toString())) {
                     boardString.append("   ");
